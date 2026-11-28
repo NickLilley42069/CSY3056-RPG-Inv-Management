@@ -6,3 +6,6 @@ You may modify or reorganise the structure where appropriate, provided your fina
 ##NOTE TO SELF;
 to do basic terminal python test, use;
     py -m pytest -v
+
+When code/tests change, need to rebuild my image using;
+    docker build -t rpg-inventory .

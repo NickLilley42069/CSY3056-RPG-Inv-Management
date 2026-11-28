@@ -1,6 +1,14 @@
-from src.component import add_item
+from src.component import add_item, remove_item, update_item
 
-
-## Adding an Item to the 
 def test_addItem():
-    assert add_item("Sword") == ["Sword"]
+    inventory = []
+    assert add_item("Sword", inventory) == ["Sword"]
+
+def test_removeItem():
+    inventory = ["Sword", "Shield"]
+    assert remove_item("Sword", inventory) == ["Shield"]
+
+
+def test_updateItem():
+    inventory = ["Sword", "Shield"]
+    assert update_item("Sword", "Long Sword", inventory) == ["Long Sword", "Shield"]
