@@ -1,8 +1,23 @@
-def process_value(value):
-    """
-    Placeholder component function.
+## Functions
 
-    Replace this with your own component logic based on your chosen software system.
-    Your final component should include meaningful decision-making or processing logic.
-    """
-    return value
+## Inventory Management
+
+## NOTE: this may change at the time of hand in but originally, these we're simple RED-GREEN stage level functions, this changes with the SQLite database
+def add_item(item, inventory):
+    inventory = []
+    inventory.append(item)
+    return inventory
+
+def remove_item(item, inventory):
+    inventory.remove(item)
+    return inventory
+
+def update_item(item, new_item, inventory):
+    position = inventory.index(item)
+    inventory[position] = new_item
+    return inventory
+
+## Inventory Capacity
+
+
+## Equipment Management
