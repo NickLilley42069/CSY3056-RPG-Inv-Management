@@ -1,5 +1,6 @@
-from src.component import process_value
+from src.component import add_item
 
 
-def test_process_value_returns_input():
-    assert process_value("test") == "test"
+## Adding an Item to the 
+def test_addItem():
+    assert add_item("Sword") == ["Sword"]
