@@ -1,0 +1,21 @@
+import sqlite3
+from pathlib import Path
+
+database_path = Path(__file__).parent / "inventory.db"
+schema_path = Path(__file__).parent / "db.sql"
+
+# Connect to the SQLite database
+def get_connection():
+    dbConnection = sqlite3.connect(database_path)
+    dbConnection.execute("PRAGMA foreign_keys = ON")
+    return dbConnection
+# Create the database tables
+
+def initialise_database():
+    dbConnection = get_connection()
+    dbConnection.executescript(schema_path.read_text())
+    dbConnection.commit()
+    dbConnection.close()
+
+if __name__ == "__main__":
+    initialise_database()
