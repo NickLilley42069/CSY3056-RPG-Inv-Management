@@ -41,5 +41,7 @@ def updateItem(inventory_id, item_id, new_item_id):
 
 ## Inventory Capacity
 
+def checkSlots(usedSlots, maxSlots):
+    return usedSlots < maxSlots
 
 ## Equipment Management

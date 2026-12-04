@@ -1,4 +1,4 @@
-from src.component import addItem, removeItem, updateItem
+from src.component import addItem, removeItem, updateItem, checkSlots
 from src.database.connection import get_connection
 
 ## Basic CRUD level functionality of the inventory system
@@ -68,3 +68,14 @@ def test_updateItem():
     dbConnection.close()
 
     assert result == (4,)
+
+
+## Inventory Capacity
+
+def test_availableSlots():
+    assert checkSlots(4, 5) is True
+
+def test_fullSlots():
+    assert checkSlots(5, 5) is False
+
+## Equipment Management
