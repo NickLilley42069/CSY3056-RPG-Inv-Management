@@ -1,8 +1,39 @@
 from src.database.connection import get_connection
+from src.InvCapacity import inventorySlots, overcumbering
+from src.InvCapacity import stackItems, isStackable, existingStack
 
 ## Inventory Management
 
 def addItem(inventory_id, item_id, quantity=1):
+
+ # Check inventory weight capacity
+    if not overcumbering(inventory_id, item_id, quantity):
+        return False
+
+    # Check whether the item can be stacked
+    if isStackable(item_id):
+        stack = existingStack(inventory_id, item_id)
+
+        if stack is not None:
+            newQuantity = stackItems(stack[1], quantity)
+
+            dbConnection = get_connection()
+
+            dbConnection.execute("""
+                UPDATE inventory_item
+                SET quantity = ?
+                WHERE inventoryItemId = ?
+            """, (newQuantity, stack[0]))
+
+            dbConnection.commit()
+            dbConnection.close()
+
+            return True
+
+    # Check inventory slot capacity
+    if not inventorySlots(inventory_id):
+        return False
+    
     dbConnection = get_connection()
 
     dbConnection.execute("""
