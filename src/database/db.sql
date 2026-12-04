@@ -1,10 +1,10 @@
-CREATE TABLE player (
+CREATE TABLE IF NOT EXISTS player (
   playerId INTEGER PRIMARY KEY,
   username VARCHAR(100) NOT NULL,
   gold INTEGER DEFAULT 0
 ); 
 
-CREATE TABLE item (
+CREATE TABLE IF NOT EXISTS item (
   itemId INTEGER PRIMARY KEY,
   itemName VARCHAR(255) NOT NULL,
   itemType VARCHAR(255) NOT NULL,
@@ -14,7 +14,7 @@ CREATE TABLE item (
   equipmentSlot VARCHAR(9) NULL
 ); 
 
-CREATE TABLE inventory (
+CREATE TABLE IF NOT EXISTS inventory (
     inventoryId INTEGER PRIMARY KEY,
     playerId INTEGER UNIQUE,
     maxSlots INTEGER,
@@ -22,7 +22,7 @@ CREATE TABLE inventory (
     FOREIGN KEY (playerId) REFERENCES player(playerId)
 );
 
-CREATE TABLE inventory_item (
+CREATE TABLE IF NOT EXISTS inventory_item (
     inventoryItemId INTEGER PRIMARY KEY,
     inventoryId INTEGER NOT NULL,
     itemId INTEGER NOT NULL,
@@ -31,7 +31,7 @@ CREATE TABLE inventory_item (
     FOREIGN KEY (itemId) REFERENCES item(itemId)
 );
 
-CREATE TABLE equipment (
+CREATE TABLE IF NOT EXISTS equipment (
     equipmentId INTEGER PRIMARY KEY,
     inventoryItemId INTEGER NOT NULL UNIQUE,
     equipmentSlot VARCHAR(9) NOT NULL,
