@@ -1,8 +1,9 @@
-from src.component import addItem, removeItem, updateItem
+import pytest
+
+from src.invManagement import addItem, removeItem, updateItem
 from src.database.connection import get_connection
 
-## Basic CRUD level functionality of the inventory system
-
+## Equipment Management
 def test_addItem():
     ## Open the db connection
     dbConnection = get_connection()
