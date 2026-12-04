@@ -25,7 +25,7 @@ def test_addItem():
     dbConnection.close()
 
     ## check that the sword has been added
-    assert result == (1,)
+    assert result == (1,), "Item was not added to the inventory correctly"
 
 def test_removeItem():
     dbConnection = get_connection()
@@ -46,7 +46,7 @@ def test_removeItem():
     dbConnection.close()
 
     ## checks that the result shows nothing, this is what determines the pass/fail of this test
-    assert result is None
+    assert result is None, "Item was not removed from the inventory"
 
 def test_updateItem():
     dbConnection = get_connection()
@@ -68,4 +68,4 @@ def test_updateItem():
 
     dbConnection.close()
 
-    assert result == (4,)
+    assert result == (4,), "Item was not removed from the inventory"
