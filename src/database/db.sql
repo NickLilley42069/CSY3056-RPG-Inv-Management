@@ -1,35 +1,39 @@
 CREATE TABLE player (
-  playerId int PRIMARY KEY,
-  username varchar(100) NOT NULL,
-  gold int DEFAULT 0
+  playerId INTEGER PRIMARY KEY,
+  username VARCHAR(100) NOT NULL,
+  gold INTEGER DEFAULT 0
 ); 
 
 CREATE TABLE item (
-  itemId int PRIMARY KEY,
-  itemName varchar(255) NOT NULL,
-  itemType varchar(255) NOT NULL,
-  itemWeight real,
-  itemValue int,
+  itemId INTEGER PRIMARY KEY,
+  itemName VARCHAR(255) NOT NULL,
+  itemType VARCHAR(255) NOT NULL,
+  itemWeight REAL,
+  itemValue INTEGER,
   stackable BOOLEAN NOT NULL,
-  equipmentSlot varchar(9) NULL
+  equipmentSlot VARCHAR(9) NULL
 ); 
 
 CREATE TABLE inventory (
-    inventoryId int PRIMARY KEY,
-    playerId int FOREIGN KEY,
-    maxSlots int,
-    maxWeight real
-)
+    inventoryId INTEGER PRIMARY KEY,
+    playerId INTEGER UNIQUE,
+    maxSlots INTEGER,
+    maxWeight REAL,
+    FOREIGN KEY (playerId) REFERENCES player(playerId)
+);
 
 CREATE TABLE inventory_item (
-    inventoryItemId int PRIMARY KEY,
-    inventoryId int FOREIGN KEY,
-    itemId int FOREIGN KEY,
-    quantity int
-)
+    inventoryItemId INTEGER PRIMARY KEY,
+    inventoryId INTEGER NOT NULL,
+    itemId INTEGER NOT NULL,
+    quantity INTEGER,
+    FOREIGN KEY (inventoryId) REFERENCES inventory(inventoryId),
+    FOREIGN KEY (itemId) REFERENCES item(itemId)
+);
 
 CREATE TABLE equipment (
-    equipmentId int PRIMARY KEY,
-    inventoryItemId int FOREIGN KEY,
-    equipmentSlot varchar(9) NOT NULL
-)
+    equipmentId INTEGER PRIMARY KEY,
+    inventoryItemId INTEGER NOT NULL UNIQUE,
+    equipmentSlot VARCHAR(9) NOT NULL,
+    FOREIGN KEY (inventoryItemId) REFERENCES inventory_item(inventoryItemId)
+);
