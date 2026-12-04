@@ -1,5 +1,9 @@
-FROM python:3.11-slim
+FROM python:3.12-slim
 
 WORKDIR /app
 
-CMD ["python", "-c", "print('Hello from the CSY3056 AS1 Docker scaffold. You must adapt this Dockerfile for your own Python component.')"]
+RUN pip install pytest==9.2.0
+
+COPY . .
+
+CMD ["python", "-m", "pytest", "-v"]

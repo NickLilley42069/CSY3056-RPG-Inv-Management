@@ -15,5 +15,13 @@ pipeline {
                 bat 'dir'
             }
         }
+        stage('Run Tests') {
+            steps {
+                bat 'docker build -t rpg-inventory .'
+                bat 'docker run --rm rpg-inventory'
+            }
+        }
     }
+
+    /*ADD JUnits*/
 }
