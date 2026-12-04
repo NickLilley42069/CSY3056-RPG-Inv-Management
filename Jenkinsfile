@@ -18,10 +18,15 @@ pipeline {
         stage('Run Tests') {
             steps {
                 bat 'docker build -t rpg-inventory .'
-                bat 'docker run --rm rpg-inventory'
+                bat 'docker run --rm -v "%WORKSPACE%/reports:/app/reports" rpg-inventory'
             }
         }
     }
 
     /*ADD JUnits*/
+    post {
+        always {
+            junit 'reports/test-results.xml'
+        }
+    }
 }
