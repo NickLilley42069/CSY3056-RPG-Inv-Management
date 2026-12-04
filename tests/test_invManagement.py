@@ -1,8 +1,9 @@
-from src.component import addItem, removeItem, updateItem, checkSlots
+import pytest
+
+from src.invManagement import addItem, removeItem, updateItem
 from src.database.connection import get_connection
 
-## Basic CRUD level functionality of the inventory system
-
+## Equipment Management
 def test_addItem():
     ## Open the db connection
     dbConnection = get_connection()
@@ -68,14 +69,3 @@ def test_updateItem():
     dbConnection.close()
 
     assert result == (4,)
-
-
-## Inventory Capacity
-
-def test_availableSlots():
-    assert checkSlots(4, 5) is True
-
-def test_fullSlots():
-    assert checkSlots(5, 5) is False
-
-## Equipment Management

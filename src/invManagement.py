@@ -1,7 +1,5 @@
 from src.database.connection import get_connection
 
-## Functions
-
 ## Inventory Management
 
 def addItem(inventory_id, item_id, quantity=1):
@@ -38,10 +36,3 @@ def updateItem(inventory_id, item_id, new_item_id):
 
     dbConnection.commit()
     dbConnection.close()
-
-## Inventory Capacity
-
-def checkSlots(usedSlots, maxSlots):
-    return usedSlots < maxSlots
-
-## Equipment Management
