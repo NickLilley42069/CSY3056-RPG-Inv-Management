@@ -1,9 +1,11 @@
 import pytest
 
-from src.InvCapacity import checkSlots, checkWeight, stackItems
+from src.InvCapacity import checkSlots, checkWeight, stackItems, calcTotalInvWeight
 from src.database.connection import get_connection
 
 ## T05: Calculate total inventory weight
+def test_calculateWeight():
+    assert calcTotalInvWeight(1) == 80
 
 ## T06: Calculate occupied inventory slots
 
