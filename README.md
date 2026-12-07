@@ -9,3 +9,5 @@ to do basic terminal python test, use;
 
 When code/tests change, need to rebuild my image using;
     docker build -t rpg-inventory .
+
+!! TESTING FOR AUTOMATED TESTING BASED ON COMMITS

@@ -3,7 +3,7 @@ import pytest
 from src.invManagement import addItem, removeItem, updateItem
 from src.database.connection import get_connection
 
-## Equipment Management
+## T01: Add an item
 def test_addItem():
     ## Open the db connection
     dbConnection = get_connection()
@@ -27,6 +27,7 @@ def test_addItem():
     ## check that the sword has been added
     assert result == (1,), "Item was not added to the inventory correctly"
 
+## T02: Remove an Item
 def test_removeItem():
     dbConnection = get_connection()
 
@@ -48,17 +49,16 @@ def test_removeItem():
     ## checks that the result shows nothing, this is what determines the pass/fail of this test
     assert result is None, "Item was not removed from the inventory"
 
+## TO3: Update an Item
 def test_updateItem():
     dbConnection = get_connection()
 
-    ## an extra db execution is used to update the item from a generic sword to an iron sword
     dbConnection.execute("INSERT OR IGNORE INTO player VALUES (3, 'player3', 0)")
     dbConnection.execute("INSERT OR IGNORE INTO inventory VALUES (3, 3, 20, 100)")
     dbConnection.execute("INSERT OR IGNORE INTO item VALUES (3, 'Sword', 'Weapon', 5, 100, 0, 'Hand')")
     dbConnection.execute("INSERT OR IGNORE INTO item VALUES (4, 'Iron Sword', 'Weapon', 7, 150, 0, 'Hand')")
     dbConnection.commit()
 
-    ## add item makes sure there is 
     addItem(3, 3, 1)
     updateItem(3, 3, 4)
 
@@ -69,3 +69,44 @@ def test_updateItem():
     dbConnection.close()
 
     assert result == (4,), "Item was not removed from the inventory"
+
+## T04: Stack multiple quantities of an Item
+def test_stackQuantity():
+    dbConnection = get_connection()
+
+    dbConnection.execute("INSERT OR IGNORE INTO player VALUES (4, 'player4', 0)")
+    dbConnection.execute("INSERT OR IGNORE INTO inventory VALUES (4, 4, 20, 100)")
+    dbConnection.execute("INSERT OR IGNORE INTO item VALUES (5, 'Health Potion', 'Consumable', 1, 20, 1, NULL)")
+    dbConnection.execute("DELETE FROM inventory_item WHERE inventoryId = 4 AND itemId = 5")
+    dbConnection.commit()
+
+    addItem(4, 5, 3)
+    addItem(4, 5, 2)
+
+    result = dbConnection.execute(
+        "SELECT quantity FROM inventory_item WHERE inventoryId=4 AND itemId=5"
+    ).fetchall()
+
+    dbConnection.close()
+
+    assert result == [(5,)], "Items were not stacked correctly"
+
+## T10: Remove the final item in a stack
+def test_lastItemRemove():
+    dbConnection = get_connection()
+
+    dbConnection.execute("INSERT OR IGNORE INTO player VALUES (5, 'player5', 0)")
+    dbConnection.execute("INSERT OR IGNORE INTO inventory VALUES (5, 5, 20, 100)")
+    dbConnection.execute("INSERT OR IGNORE INTO item VALUES (6, 'Potion', 'Consumable', 1, 20, 1, NULL)")
+    dbConnection.commit()
+
+    addItem(5, 6, 1)
+    removeItem(5, 6, 1)
+
+    result = dbConnection.execute(
+        "SELECT quantity FROM inventory_item WHERE inventoryId = 5 AND itemId = 6"
+    ).fetchone()
+
+    dbConnection.close()
+
+    assert result is None, "Empty item stack was not removed"
