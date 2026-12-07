@@ -1,6 +1,19 @@
 from src.database.connection import get_connection
 
 ## Inventory Capacity
+def calcTotalInvWeight(inventory_id):
+    dbConnection = get_connection()
+
+    totalWeight = dbConnection.execute("""
+        SELECT COALESCE(SUM(i.itemWeight * inv.quantity), 0)
+        FROM inventory_item inv
+        JOIN item i ON inv.itemId = i.itemId
+        WHERE inv.inventoryId = ?
+    """, (inventory_id,)).fetchone()[0]
+
+    dbConnection.close()
+
+    return totalWeight
 
 def checkSlots(usedSlots, maxSlots):
     return usedSlots < maxSlots
@@ -35,17 +48,12 @@ def overcumbering(inventory_id, item_id, quantity=1):
         WHERE inventoryId = ?
     """, (inventory_id,)).fetchone()[0]
 
-    currentWeight = dbConnection.execute("""
-        SELECT COALESCE(SUM(item.itemWeight * inventory_item.quantity), 0)
-        FROM inventory_item
-        JOIN item ON inventory_item.itemId = item.itemId
-        WHERE inventory_item.inventoryId = ?
-    """, (inventory_id,)).fetchone()[0]
+    currentWeight = calcTotalInvWeight(inventory_id)
 
     additionalWeight = dbConnection.execute("""
         SELECT itemWeight FROM item
-        WHERE itemId = ?
-    """, (inventory_id,)).fetchone()[0] * quantity
+        WHERE itemId = ?git diff --name-only --diff-filter=U
+    """, (item_id,)).fetchone()[0] * quantity
 
     dbConnection.close()
 
