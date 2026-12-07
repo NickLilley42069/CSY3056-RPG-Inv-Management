@@ -52,7 +52,7 @@ def overcumbering(inventory_id, item_id, quantity=1):
 
     additionalWeight = dbConnection.execute("""
         SELECT itemWeight FROM item
-        WHERE itemId = ?git diff --name-only --diff-filter=U
+        WHERE itemId = ?
     """, (item_id,)).fetchone()[0] * quantity
 
     dbConnection.close()
