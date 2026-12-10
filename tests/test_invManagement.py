@@ -31,23 +31,25 @@ def test_addItem():
 def test_removeItem():
     dbConnection = get_connection()
 
-    ## Need to insert fresh values into the database so that it can be removed by the test
     dbConnection.execute("DELETE FROM inventory_item WHERE inventoryId = 2")
     dbConnection.commit()
 
-    ## add item says to add a potion but then by using remove item, it is removed
-    assert addItem(2, 5, 5) is True
-    removeItem(2, 5, 1)
+    assert addItem(2, 2, 5) is True
 
-    ## this is tested by selecting the quantity and seeing if it matches up to the id of the potion
+    assert dbConnection.execute("""
+        SELECT quantity FROM inventory_item
+        WHERE inventoryId = 2 AND itemId = 2
+    """).fetchone() == (5,)
+
+    removeItem(2, 2, 1)
+
     result = dbConnection.execute("""
         SELECT quantity FROM inventory_item
-        WHERE inventoryId = 2 AND itemId = 5
+        WHERE inventoryId = 2 AND itemId = 2
     """).fetchall()
 
     dbConnection.close()
 
-    ## Check that one potion was removed
     assert result == [(4,)], "Item was not removed correctly"
 
 ## TO3: Update an Item

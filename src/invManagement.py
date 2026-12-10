@@ -3,7 +3,6 @@ from src.InvCapacity import inventorySlots, overcumbering
 from src.InvCapacity import stackItems, isStackable, existingStack
 
 ## Inventory Management
-
 def addItem(inventory_id, item_id, quantity=1):
 
  # Check inventory weight capacity
@@ -50,20 +49,40 @@ def addItem(inventory_id, item_id, quantity=1):
 def removeItem(inventory_id, item_id, quantity=1):
     dbConnection = get_connection()
 
-    dbConnection.execute("""
-        UPDATE inventory_item
-        SET quantity = quantity - ?
-        WHERE inventoryId = ? AND itemId = ?
-    """, (quantity, inventory_id, item_id))
+    try:
+        result = dbConnection.execute("""
+            SELECT inventoryItemId, quantity
+            FROM inventory_item
+            WHERE inventoryId = ? AND itemId = ?        
+        """, (inventory_id, item_id)).fetchone()
+        
+        if result is None:
+            return False
 
-    dbConnection.execute("""
-        DELETE FROM inventory_item
-        WHERE inventoryId = ? AND itemId = ?
-        AND quantity <= 0
-    """, (inventory_id, item_id))
+        inventoryItemId, currentQuantity = result
 
-    dbConnection.commit()
-    dbConnection.close()
+        if quantity <= 0 or quantity > currentQuantity:
+            return False
+
+        remainingQuantity = currentQuantity - quantity
+
+        if remainingQuantity == 0:
+            dbConnection.execute("""
+                DELETE FROM inventory_item
+                WHERE inventoryItemId = ?
+            """, (inventoryItemId,))
+
+        else:
+            dbConnection.execute("""
+                UPDATE inventory_item
+                SET quantity = ?
+                WHERE inventoryItemId = ?
+            """, (remainingQuantity, inventoryItemId))
+        dbConnection.commit()
+        return True
+
+    finally:
+        dbConnection.close()
 
 def updateItem(inventory_id, item_id, new_item_id):
     dbConnection = get_connection()
