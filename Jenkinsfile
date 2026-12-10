@@ -47,12 +47,11 @@ pipeline {
 
     post {
         always {
-            junit allowEmptyResults: false, testResults: 'reports/*.xml'
+            junit allowEmptyResults: false,
+                  testResults: 'reports/inventory-results.xml'
 
-        
             archiveArtifacts artifacts: 'reports/*.xml',
-                            allowEmptyArchive: false
-        }
+                             allowEmptyArchive: false
         }
     }
 }
