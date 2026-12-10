@@ -7,6 +7,12 @@ pipeline {
                 bat 'docker build -t rpg-inventory .'
             }
         }
+        stage('Check Database Data') {
+            steps {
+                bat 'docker run --rm -e DATABASE_NAME=test_inventory.db rpg-inventory python -c "from src.database.connection import get_connection; db=get_connection(); print(db.execute(\'SELECT itemId, itemName, stackable FROM item WHERE itemId = 2\').fetchone()); db.close()"'
+            }
+        }
+
         // Full testing suite
         stage('Run Tests') {
             steps {
