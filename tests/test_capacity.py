@@ -1,19 +1,14 @@
 import pytest
 
-from src.InvCapacity import checkSlots, checkWeight, stackItems, calcTotalInvWeight
+from src.invManagement import addItem, isStackable, removeItem
+from src.InvCapacity import checkSlots, checkWeight, stackItems, calcTotalInvWeight, calcOccupiedSlots
 from src.database.connection import get_connection
 
 ## T05: Calculate total inventory weight
 def test_calculateWeight():
     dbConnection = get_connection()
 
-    dbConnection.execute("INSERT OR IGNORE INTO player VALUES (6, 'player6', 0)")
-    dbConnection.execute("INSERT OR IGNORE INTO inventory VALUES (6, 6, 20, 100)")
-    dbConnection.execute("INSERT OR IGNORE INTO item VALUES (7, 'Sword', 'Weapon', 5, 100, 0, 'Hand')")
-    dbConnection.execute("INSERT OR IGNORE INTO item VALUES (8, 'Potion', 'Consumable', 2, 10, 1, NULL)")
-
     dbConnection.execute("DELETE FROM inventory_item WHERE inventoryId = 6")
-
     dbConnection.execute("INSERT INTO inventory_item (inventoryId, itemId, quantity) VALUES (6, 7, 1)")
     dbConnection.execute("INSERT INTO inventory_item (inventoryId, itemId, quantity) VALUES (6, 8, 3)")
 
@@ -23,6 +18,16 @@ def test_calculateWeight():
     assert calcTotalInvWeight(6) == 11
 
 ## T06: Calculate occupied inventory slots
+def test_calculateSlots():
+    dbConnection = get_connection()
+    dbConnection.execute("DELETE FROM inventory_item WHERE inventoryId = 10")
+    dbConnection.commit()
+    dbConnection.close()
+
+    addItem(10, 1, 1)
+    addItem(10, 5, 5)
+
+    assert calcOccupiedSlots(10) == 2
 
 ## T07: Slot capacity boundary testing
 @pytest.mark.parametrize("usedSlots, maxSlots, expected", [
@@ -50,9 +55,84 @@ def test_stackItems():
 
 
 ## T09: Add an item that reaches maximum weight
+def test_reachMaxWeight():
+    dbConnection = get_connection()
+
+    playerId = dbConnection.execute(
+        "INSERT INTO player (username, gold) VALUES ('WeightTest', 0)"
+    ).lastrowid
+
+    inventoryId = dbConnection.execute(
+        "INSERT INTO inventory (playerId, maxSlots, maxWeight) VALUES (?, 20, 100)",
+        (playerId,)
+    ).lastrowid
+
+    dbConnection.commit()
+    dbConnection.close()
+
+    addItem(inventoryId, 5, 90)
+
+    assert calcTotalInvWeight(inventoryId) == 90
+    assert addItem(inventoryId, 1, 1) == True
+    assert calcTotalInvWeight(inventoryId) == 100
 
 ## T14: Parameterised weight calculations
+@pytest.mark.parametrize("quantity, expectedWeight", [
+    (1, 1),
+    (5, 5),
+    (10, 10),
+    (100, 100)
+])
+def test_weightQuantities(quantity, expectedWeight):
+    dbConnection = get_connection()
+
+    playerId = dbConnection.execute(
+        "INSERT INTO player (username, gold) VALUES ('WeightQuantityTest', 0)"
+    ).lastrowid
+
+    inventoryId = dbConnection.execute(
+        "INSERT INTO inventory (playerId, maxSlots, maxWeight) VALUES (?, 20, 100)",
+        (playerId,)
+    ).lastrowid
+
+    dbConnection.commit()
+    dbConnection.close()
+
+    addItem(inventoryId, 5, quantity)
+
+    assert calcTotalInvWeight(inventoryId) == expectedWeight
 
 ## T15: Check stackability of different item types
+@pytest.mark.parametrize("itemId, expected", [
+    (1, False),
+    (2, False),
+    (4, False),
+    (5, True),
+    (6, True)
+])
+def test_itemStackability(itemId, expected):
+    assert isStackable(itemId) == expected
 
 ## T17: Recalculate capacity after removing an item
+def test_recalculateCapacity():
+    dbConnection = get_connection()
+
+    dbConnection.execute("DELETE FROM inventory_item WHERE inventoryId = 15")
+    dbConnection.commit()
+    dbConnection.close()
+
+    assert addItem(15, 1, 1) is True
+    assert addItem(15, 5, 5) is True
+
+    assert calcTotalInvWeight(15) == 15
+    assert calcOccupiedSlots(15) == 2
+
+    removeItem(15, 1, 1)
+
+    assert calcTotalInvWeight(15) == 5
+    assert calcOccupiedSlots(15) == 1
+
+    removeItem(15, 5, 1)
+
+    assert calcTotalInvWeight(15) == 4
+    assert calcOccupiedSlots(15) == 1
