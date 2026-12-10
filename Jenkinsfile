@@ -43,6 +43,17 @@ pipeline {
                 bat 'docker run --rm -e DATABASE_NAME=test_inventory.db -v "%WORKSPACE%/reports:/app/reports" rpg-inventory python -m pytest tests/test_equipment.py -v --junitxml=/app/reports/equipment-results.xml'
             }
         }
+        stage('Package Release') {
+            steps {
+                bat 'python scripts/build_release.py'
+            }
+        }
+        stage('Archive Release') {
+            steps {
+                archiveArtifacts artifacts: 'dist/*.zip',
+                                fingerprint: true
+            }
+        }
     }
 
     post {
