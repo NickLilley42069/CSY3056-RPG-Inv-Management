@@ -45,7 +45,7 @@ pipeline {
         }
         stage('Package Release') {
             steps {
-                bat 'docker run --rm --user 0:0 -v "%WORKSPACE%:/app" rpg-inventory python scripts/build_release.py'
+                bat 'docker run --rm -v "%WORKSPACE%:/app" rpg-inventory python scripts/build_release.py'
             }
         }
         stage('Archive Release') {
