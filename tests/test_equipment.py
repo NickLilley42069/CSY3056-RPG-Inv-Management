@@ -118,46 +118,43 @@ def test_getEquipmentSlots():
 
 ## T16: Add, equip and unequip an item
 def test_addEquipUnequip():
+    inventoryId = 7
     itemId = 1
 
     dbConnection = get_connection()
 
-    playerId = dbConnection.execute("""
-        INSERT INTO player (username, gold)
-        VALUES (?, ?)
-    """, ("TestPlayer", 100)).lastrowid
+    dbConnection.execute("""
+        DELETE FROM equipment WHERE inventoryItemId IN (
+            SELECT inventoryItemId FROM inventory_item
+            WHERE inventoryId = ?
+        )
+    """, (inventoryId,))
 
-    inventoryId = dbConnection.execute("""
-        INSERT INTO inventory (playerId, maxSlots, maxWeight)
-        VALUES (?, ?, ?)
-    """, (playerId, 10, 100)).lastrowid
+    dbConnection.execute("""
+        DELETE FROM inventory_item WHERE inventoryId = ?
+    """, (inventoryId,))
 
     dbConnection.commit()
     dbConnection.close()
+
 
     assert addItem(inventoryId, itemId, 1) is True
 
     dbConnection = get_connection()
 
     inventoryItemId = dbConnection.execute("""
-        SELECT inventoryItemId
-        FROM inventory_item
+        SELECT inventoryItemId FROM inventory_item
         WHERE inventoryId = ? AND itemId = ?
     """, (inventoryId, itemId)).fetchone()[0]
 
-    dbConnection.close()
-
     assert equipItem(inventoryItemId, "RHand") is True
-
-    dbConnection = get_connection()
 
     result = dbConnection.execute("""
         SELECT equipmentSlot FROM equipment
         WHERE inventoryItemId = ?
     """, (inventoryItemId,)).fetchone()
 
-    assert result is not None
-    assert result[0] == "RHand"
+    assert result == ("RHand",)
 
     unequipItem(inventoryItemId)
 
@@ -173,6 +170,6 @@ def test_addEquipUnequip():
         WHERE inventoryItemId = ?
     """, (inventoryItemId,)).fetchone()
 
-    assert result is not None
-
     dbConnection.close()
+
+    assert result is not None

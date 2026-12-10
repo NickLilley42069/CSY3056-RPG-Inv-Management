@@ -51,8 +51,15 @@ def removeItem(inventory_id, item_id, quantity=1):
     dbConnection = get_connection()
 
     dbConnection.execute("""
+        UPDATE inventory_item
+        SET quantity = quantity - ?
+        WHERE inventoryId = ? AND itemId = ?
+    """, (quantity, inventory_id, item_id))
+
+    dbConnection.execute("""
         DELETE FROM inventory_item
         WHERE inventoryId = ? AND itemId = ?
+        AND quantity <= 0
     """, (inventory_id, item_id))
 
     dbConnection.commit()
