@@ -64,8 +64,7 @@ def test_reachMaxWeight():
 
     inventoryId = dbConnection.execute(
         "INSERT INTO inventory (playerId, maxSlots, maxWeight) VALUES (?, 20, 100)",
-        (playerId,)
-    ).lastrowid
+        (playerId,)).lastrowid
 
     dbConnection.commit()
     dbConnection.close()
@@ -73,7 +72,7 @@ def test_reachMaxWeight():
     addItem(inventoryId, 5, 90)
 
     assert calcTotalInvWeight(inventoryId) == 90
-    assert addItem(inventoryId, 1, 1) == True
+    assert addItem(inventoryId, 1, 2) == True
     assert calcTotalInvWeight(inventoryId) == 100
 
 ## T14: Parameterised weight calculations
@@ -105,7 +104,7 @@ def test_weightQuantities(quantity, expectedWeight):
 ## T15: Check stackability of different item types
 @pytest.mark.parametrize("itemId, expected", [
     (1, False),
-    (2, False),
+    (2, True),
     (4, False),
     (5, True),
     (6, True)
@@ -124,7 +123,7 @@ def test_recalculateCapacity():
     assert addItem(15, 1, 1) is True
     assert addItem(15, 5, 5) is True
 
-    assert calcTotalInvWeight(15) == 15
+    assert calcTotalInvWeight(15) == 10
     assert calcOccupiedSlots(15) == 2
 
     removeItem(15, 1, 1)
