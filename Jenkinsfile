@@ -2,23 +2,39 @@ pipeline {
     agent any
 
     stages {
-        stage('Hello Jenkins') {
+        stage('Build Docker Image') {
             steps {
-                echo 'Hello from the CSY3056 AS1 Jenkins scaffold.'
-                echo 'This Jenkinsfile is only a starting point.'
-                echo 'You must adapt it to install dependencies, run pytest, and support your CI/CD evidence.'
+                bat 'docker build -t rpg-inventory .'
             }
         }
-
-        stage('Check Workspace') {
-            steps {
-                bat 'dir'
-            }
-        }
+        // Full testing suite
         stage('Run Tests') {
             steps {
                 bat 'docker build -t rpg-inventory .'
-                bat 'docker run --rm -v "%WORKSPACE%/reports:/app/reports" rpg-inventory'
+                bat 'docker run --rm -e DATABASE_NAME=test_inventory.db rpg-inventory python -m pytest -v --junitxml=/app/reports/inventory-results.xml'
+            }
+        }
+        // Tests for the Inventory Management section
+        stage('Inventory Management Tests') {
+            steps {
+                bat 'docker run --rm -e DATABASE_NAME=test_inventory.db rpg-inventory python -m pytest tests/test_invManagement.py -v '
+            }
+        }
+        // Tests for the Inventory Capacity section
+        stage('Inventory Capacity Tests') {
+            steps {
+                bat 'docker run --rm -e DATABASE_NAME=test_inventory.db rpg-inventory python -m pytest tests/test_capacity.py -v --junitxml=/app/reports/capacity-results.xml'
+            }
+        }
+        // Tests for the Equipment Management section
+        stage('Equipment Management Tests') {
+            steps {
+                bat 'docker run --rm -e DATABASE_NAME=test_inventory.db rpg-inventory python -m pytest tests/test_equipment.py -v --junitxml=/app/reports/equipment-results.xml'
+            }
+        }
+        stage('Prepare Reports') {
+            steps {
+                bat 'if not exist reports mkdir reports'
             }
         }
     }
@@ -26,7 +42,8 @@ pipeline {
     /*ADD JUnits*/
     post {
         always {
-            junit 'reports/test-results.xml'
+            junit allowEmptyResults: true, testResults: 'reports/*.xml'
         }
+        
     }
 }
