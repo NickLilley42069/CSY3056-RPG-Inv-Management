@@ -23,15 +23,12 @@ def inventorySlots(inventory_id):
 
     maxSlots = dbConnection.execute("""
         SELECT maxSlots FROM inventory
-        WHERE inventoryId = ?          
-    """, (inventory_id,)).fetchone()[0]
-
-    usedSlots = dbConnection.execute("""
-        SELECT COUNT(*) FROM inventory_item
-        WHERE inventoryId = ?          
+        WHERE inventoryId = ?
     """, (inventory_id,)).fetchone()[0]
 
     dbConnection.close()
+
+    usedSlots = calcOccupiedSlots(inventory_id)
 
     return checkSlots(usedSlots, maxSlots)
 
@@ -87,3 +84,15 @@ def existingStack(inventory_id, item_id):
     dbConnection.close()
 
     return result
+
+def calcOccupiedSlots(inventory_id):
+    dbConnection = get_connection()
+
+    occupiedSlots = dbConnection.execute(
+        "SELECT COUNT(*) FROM inventory_item WHERE inventoryId = ?",
+        (inventory_id,)
+    ).fetchone()[0]
+
+    dbConnection.close()
+
+    return occupiedSlots
