@@ -11,7 +11,8 @@ pipeline {
 
         stage('Prepare Reports') {
             steps {
-                bat 'if not exist reports mkdir reports'
+                bat 'if exist reports rmdir /s /q reports'
+                bat 'mkdir reports'
             }
         }
 
