@@ -10,6 +10,7 @@ pipeline {
         stage('Check Database Data') {
             steps {
                 bat 'docker run --rm -e DATABASE_NAME=test_inventory.db rpg-inventory python -c "from src.database.connection import get_connection; db=get_connection(); print(db.execute(\'SELECT itemId, itemName, stackable FROM item WHERE itemId = 2\').fetchone()); db.close()"'
+                bat 'docker run --rm -e DATABASE_NAME=test_inventory.db rpg-inventory python -c "from src.database.connection import get_connection; db=get_connection(); print(db.execute(\'SELECT itemId, itemName, itemWeight FROM item WHERE itemId IN (1,5)\').fetchall()); db.close()"'
             }
         }
 
