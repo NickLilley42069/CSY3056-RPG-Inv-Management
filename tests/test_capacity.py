@@ -60,12 +60,11 @@ def test_reachMaxWeight():
 
     playerId = dbConnection.execute(
         "INSERT INTO player (username, gold) VALUES ('WeightTest', 0)"
-    )
+    ).lastrowid
 
     inventoryId = dbConnection.execute(
         "INSERT INTO inventory (playerId, maxSlots, maxWeight) VALUES (?, 20, 100)",
-        (playerId,)
-    )
+        (playerId,)).lastrowid
 
     dbConnection.commit()
     dbConnection.close()
