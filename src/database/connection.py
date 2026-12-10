@@ -1,7 +1,8 @@
 import sqlite3
+import os
 from pathlib import Path
 
-database_path = Path(__file__).parent / "inventory.db"
+database_path = Path(__file__).parent / os.getenv("DATABASE_NAME", "inventory.db")
 schema_path = Path(__file__).parent / "db.sql"
 
 # Connect to the SQLite database

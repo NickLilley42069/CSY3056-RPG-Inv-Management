@@ -1,6 +1,8 @@
 import pytest
 
 from src.database.connection import get_connection
+from src.invManagement import addItem
+from src.InvCapacity import overcumbering, inventorySlots
 from src.equipManagement import equipItem, unequipItem, itemCompatibility, checkSlotAvailability, getEquipmentSlots
 
 ## T11: Equip a sword
@@ -115,3 +117,62 @@ def test_getEquipmentSlots():
     assert "RHand" in equippedSlots
 
 ## T16: Add, equip and unequip an item
+def test_addEquipUnequip():
+    itemId = 1
+
+    dbConnection = get_connection()
+
+    playerId = dbConnection.execute("""
+        INSERT INTO player (username, gold)
+        VALUES (?, ?)
+    """, ("TestPlayer", 100)).lastrowid
+
+    inventoryId = dbConnection.execute("""
+        INSERT INTO inventory (playerId, maxSlots, maxWeight)
+        VALUES (?, ?, ?)
+    """, (playerId, 10, 100)).lastrowid
+
+    dbConnection.commit()
+    dbConnection.close()
+
+    assert addItem(inventoryId, itemId, 1) is True
+
+    dbConnection = get_connection()
+
+    inventoryItemId = dbConnection.execute("""
+        SELECT inventoryItemId
+        FROM inventory_item
+        WHERE inventoryId = ? AND itemId = ?
+    """, (inventoryId, itemId)).fetchone()[0]
+
+    dbConnection.close()
+
+    assert equipItem(inventoryItemId, "RHand") is True
+
+    dbConnection = get_connection()
+
+    result = dbConnection.execute("""
+        SELECT equipmentSlot FROM equipment
+        WHERE inventoryItemId = ?
+    """, (inventoryItemId,)).fetchone()
+
+    assert result is not None
+    assert result[0] == "RHand"
+
+    unequipItem(inventoryItemId)
+
+    result = dbConnection.execute("""
+        SELECT * FROM equipment
+        WHERE inventoryItemId = ?
+    """, (inventoryItemId,)).fetchone()
+
+    assert result is None
+
+    result = dbConnection.execute("""
+        SELECT * FROM inventory_item
+        WHERE inventoryItemId = ?
+    """, (inventoryItemId,)).fetchone()
+
+    assert result is not None
+
+    dbConnection.close()

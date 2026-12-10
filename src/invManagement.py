@@ -45,6 +45,8 @@ def addItem(inventory_id, item_id, quantity=1):
     dbConnection.commit()
     dbConnection.close()
 
+    return True
+
 def removeItem(inventory_id, item_id, quantity=1):
     dbConnection = get_connection()
 
