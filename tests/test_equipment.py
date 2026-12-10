@@ -137,7 +137,6 @@ def test_addEquipUnequip():
     dbConnection.commit()
     dbConnection.close()
 
-
     assert addItem(inventoryId, itemId, 1) is True
 
     dbConnection = get_connection()
