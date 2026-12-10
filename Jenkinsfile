@@ -7,43 +7,61 @@ pipeline {
                 bat 'docker build -t rpg-inventory .'
             }
         }
+
+        stage('Prepare Reports') {
+            steps {
+                bat 'if exist reports rmdir /s /q reports'
+                bat 'mkdir reports'
+            }
+        }
+
         // Full testing suite
         stage('Run Tests') {
             steps {
-                bat 'docker build -t rpg-inventory .'
-                bat 'docker run --rm -e DATABASE_NAME=test_inventory.db rpg-inventory python -m pytest -v --junitxml=/app/reports/inventory-results.xml'
+                bat 'docker run --rm -e DATABASE_NAME=test_inventory.db -v "%WORKSPACE%/reports:/app/reports" rpg-inventory python -m pytest -v --junitxml=/app/reports/inventory-results.xml'
             }
         }
-        // Tests for the Inventory Management section
+
+        // Inventory Management Tests
         stage('Inventory Management Tests') {
             steps {
-                bat 'docker run --rm -e DATABASE_NAME=test_inventory.db rpg-inventory python -m pytest tests/test_invManagement.py -v '
+                bat 'docker run --rm -e DATABASE_NAME=test_inventory.db -v "%WORKSPACE%/reports:/app/reports" rpg-inventory python -m pytest tests/test_invManagement.py -v --junitxml=/app/reports/invManagement-results.xml'
             }
         }
-        // Tests for the Inventory Capacity section
+
+        // Inventory Capacity Tests
         stage('Inventory Capacity Tests') {
             steps {
-                bat 'docker run --rm -e DATABASE_NAME=test_inventory.db rpg-inventory python -m pytest tests/test_capacity.py -v --junitxml=/app/reports/capacity-results.xml'
+                bat 'docker run --rm -e DATABASE_NAME=test_inventory.db -v "%WORKSPACE%/reports:/app/reports" rpg-inventory python -m pytest tests/test_capacity.py -v --junitxml=/app/reports/capacity-results.xml'
             }
         }
-        // Tests for the Equipment Management section
+
+        // Equipment Management Tests
         stage('Equipment Management Tests') {
             steps {
-                bat 'docker run --rm -e DATABASE_NAME=test_inventory.db rpg-inventory python -m pytest tests/test_equipment.py -v --junitxml=/app/reports/equipment-results.xml'
+                bat 'docker run --rm -e DATABASE_NAME=test_inventory.db -v "%WORKSPACE%/reports:/app/reports" rpg-inventory python -m pytest tests/test_equipment.py -v --junitxml=/app/reports/equipment-results.xml'
             }
         }
-        stage('Prepare Reports') {
+        stage('Package Release') {
             steps {
-                bat 'if not exist reports mkdir reports'
+                bat 'python scripts/build_release.py'
+            }
+        }
+        stage('Archive Release') {
+            steps {
+                archiveArtifacts artifacts: 'dist/*.zip',
+                                fingerprint: true
             }
         }
     }
 
-    /*ADD JUnits*/
     post {
         always {
-            junit allowEmptyResults: true, testResults: 'reports/*.xml'
+            junit allowEmptyResults: false,
+                  testResults: 'reports/inventory-results.xml'
+
+            archiveArtifacts artifacts: 'reports/*.xml',
+                             allowEmptyArchive: false
         }
-        
     }
 }
