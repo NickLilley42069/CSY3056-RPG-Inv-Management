@@ -37,3 +37,4 @@ CREATE TABLE IF NOT EXISTS equipment (
     equipmentSlot VARCHAR(9) NOT NULL,
     FOREIGN KEY (inventoryItemId) REFERENCES inventory_item(inventoryItemId)
 );
+

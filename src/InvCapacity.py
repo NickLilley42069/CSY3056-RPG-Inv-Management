@@ -23,15 +23,12 @@ def inventorySlots(inventory_id):
 
     maxSlots = dbConnection.execute("""
         SELECT maxSlots FROM inventory
-        WHERE inventoryId = ?          
-    """, (inventory_id,)).fetchone()[0]
-
-    usedSlots = dbConnection.execute("""
-        SELECT COUNT(*) FROM inventory_item
-        WHERE inventoryId = ?          
+        WHERE inventoryId = ?
     """, (inventory_id,)).fetchone()[0]
 
     dbConnection.close()
+
+    usedSlots = calcOccupiedSlots(inventory_id)
 
     return checkSlots(usedSlots, maxSlots)
 
@@ -52,7 +49,7 @@ def overcumbering(inventory_id, item_id, quantity=1):
 
     additionalWeight = dbConnection.execute("""
         SELECT itemWeight FROM item
-        WHERE itemId = ?git diff --name-only --diff-filter=U
+        WHERE itemId = ?
     """, (item_id,)).fetchone()[0] * quantity
 
     dbConnection.close()
@@ -87,3 +84,15 @@ def existingStack(inventory_id, item_id):
     dbConnection.close()
 
     return result
+
+def calcOccupiedSlots(inventory_id):
+    dbConnection = get_connection()
+
+    occupiedSlots = dbConnection.execute(
+        "SELECT COUNT(*) FROM inventory_item WHERE inventoryId = ?",
+        (inventory_id,)
+    ).fetchone()[0]
+
+    dbConnection.close()
+
+    return occupiedSlots
