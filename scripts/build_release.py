@@ -1,7 +1,7 @@
 import shutil
 from pathlib import Path
 
-version = "1.0.0"
+version = "v1"
 
 dist = Path("dist")
 dist.mkdir(exist_ok=True)

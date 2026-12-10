@@ -54,6 +54,11 @@ pipeline {
                                 fingerprint: true
             }
         }
+        stage('Build Release Image') {
+            steps {
+                bat 'docker build -t rpg-inventory:v1 .'
+            }
+        }
     }
 
     post {
