@@ -5,7 +5,22 @@ from src.database.connection import get_connection
 
 ## T05: Calculate total inventory weight
 def test_calculateWeight():
-    assert calcTotalInvWeight(1) == 80
+    dbConnection = get_connection()
+
+    dbConnection.execute("INSERT OR IGNORE INTO player VALUES (6, 'player6', 0)")
+    dbConnection.execute("INSERT OR IGNORE INTO inventory VALUES (6, 6, 20, 100)")
+    dbConnection.execute("INSERT OR IGNORE INTO item VALUES (7, 'Sword', 'Weapon', 5, 100, 0, 'Hand')")
+    dbConnection.execute("INSERT OR IGNORE INTO item VALUES (8, 'Potion', 'Consumable', 2, 10, 1, NULL)")
+
+    dbConnection.execute("DELETE FROM inventory_item WHERE inventoryId = 6")
+
+    dbConnection.execute("INSERT INTO inventory_item (inventoryId, itemId, quantity) VALUES (6, 7, 1)")
+    dbConnection.execute("INSERT INTO inventory_item (inventoryId, itemId, quantity) VALUES (6, 8, 3)")
+
+    dbConnection.commit()
+    dbConnection.close()
+
+    assert calcTotalInvWeight(6) == 11
 
 ## T06: Calculate occupied inventory slots
 

@@ -1,6 +1,8 @@
 from src.database.connection import get_connection
 
-## Equipment Management
+## Equip an item
+def equipItem(equipment, slot, item):
+    equipment[slot] = item
 
-def test_blank(blank):
-    pass
+def unequipItem(equipment, slot):
+    del equipment[slot]
