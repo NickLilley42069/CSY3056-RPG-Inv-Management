@@ -13,12 +13,15 @@ pipeline {
                 bat 'docker run --rm -e DATABASE_NAME=test_inventory.db rpg-inventory python -c "from src.database.connection import get_connection; db=get_connection(); print(db.execute(\'SELECT itemId, itemName, itemWeight FROM item WHERE itemId IN (1,5)\').fetchall()); db.close()"'
             }
         }
-
+        stage('Prepare Reports') {
+            steps {
+                bat 'if not exist reports mkdir reports'
+            }
+        }
         // Full testing suite
         stage('Run Tests') {
             steps {
-                bat 'docker build -t rpg-inventory .'
-                bat 'docker run --rm -e DATABASE_NAME=test_inventory.db rpg-inventory python -m pytest -v --junitxml=/app/reports/inventory-results.xml'
+                bat 'docker run --rm -e DATABASE_NAME=test_inventory.db -v "%WORKSPACE%/reports:/app/reports" rpg-inventory python -m pytest -v --junitxml=/app/reports/inventory-results.xml'
             }
         }
         // Tests for the Inventory Management section
@@ -37,11 +40,6 @@ pipeline {
         stage('Equipment Management Tests') {
             steps {
                 bat 'docker run --rm -e DATABASE_NAME=test_inventory.db rpg-inventory python -m pytest tests/test_equipment.py -v --junitxml=/app/reports/equipment-results.xml'
-            }
-        }
-        stage('Prepare Reports') {
-            steps {
-                bat 'if not exist reports mkdir reports'
             }
         }
     }
