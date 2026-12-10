@@ -10,8 +10,8 @@ def get_connection():
     dbConnection = sqlite3.connect(database_path)
     dbConnection.execute("PRAGMA foreign_keys = ON")
     return dbConnection
-# Create the database tables
 
+# Create the database tables
 def initialise_database():
     dbConnection = get_connection()
     dbConnection.executescript(schema_path.read_text())
