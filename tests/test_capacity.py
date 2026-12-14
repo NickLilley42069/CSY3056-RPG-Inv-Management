@@ -156,11 +156,14 @@ def test_reachMaxWeight():
     dbConnection.commit() #commit and close the db
     dbConnection.close()
 
+    ##create a list with the items and their values
     items = [
         ("Health Potion", 90, 90),
         ("Sword", 2, 100)
     ]
-
+    ##for loop to look for items with names, quantities, expected weights in item and fetch it
+    ##assert the items from the list above here and allow it to return true as well as caclculate the weight
+    ##of this inventory and make sure it totals to the expected weight 
     for itemName, quantity, expectedWeight in items:
         dbConnection = get_connection()
 
@@ -188,6 +191,8 @@ def test_reachMaxWeight():
 def test_weightQuantities(itemName, quantity, expectedWeight):
     dbConnection = get_connection()
 
+    ##create a player and a new inventory for this test to check the weight quantities are corect when paired with
+    ##the parameterized section above
     playerId = dbConnection.execute("""
         INSERT INTO player (username, gold) VALUES ('WeightQuantityTest', 0)"""
     ).lastrowid
@@ -198,11 +203,14 @@ def test_weightQuantities(itemName, quantity, expectedWeight):
 
     itemId = dbConnection.execute("""
         SELECT itemId FROM item WHERE itemName = ?""",(itemName,)
-    ).fetchone()[0]
+    ).fetchone()[0] #retrieve item by its name and only show one result
 
-    dbConnection.commit()
+    dbConnection.commit() #commit and close db
     dbConnection.close()
 
+    ##assert addItem function with the new inventory's id, the items within it and the quantity and make sure it returns
+    ##true before calculating the total inventory weight and make sure it matches the expected weight defined in
+    ##the parameterized section
     assert addItem(inventoryId, itemId, quantity) == True
     assert calcTotalInvWeight(inventoryId) == expectedWeight
 
