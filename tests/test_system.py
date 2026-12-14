@@ -191,15 +191,25 @@ def testInventoryId():
 
     ##delete in the order that best protects the data integrity, e.g. inventory_item uses inventoryId as a fk so this needs to be 
     # deleted first
-    dbConnection.execute(
-        "DELETE FROM inventory_item WHERE inventoryId = ?",
-        (inventoryId,)
-    )
+    dbConnection.execute("""
+        DELETE FROM equipment
+        WHERE inventoryItemId IN (
+            SELECT inventoryItemId FROM inventory_item
+            WHERE inventoryId = ?
+        )
+    """, (inventoryId,))
     ##inventory is deleted via the inventory id
-    dbConnection.execute(
-        "DELETE FROM inventory WHERE inventoryId = ?",
-        (inventoryId,)
-    )
+    dbConnection.execute("""
+        DELETE FROM inventory_item
+        WHERE inventoryId = ?
+    """, (inventoryId,))
+
+    ##delete the temporary inventory
+    dbConnection.execute("""
+        DELETE FROM inventory
+        WHERE inventoryId = ?
+    """, (inventoryId,))
+
     ##deletes the test player
     dbConnection.execute(
         "DELETE FROM player WHERE playerId = ?",
@@ -237,13 +247,15 @@ def getItemDetails(itemName, attribute):
 def insertTestItem(inventoryId, itemId, quantity):
     dbConnection = get_connection()
 
-    dbConnection.execute("""
+    inventoryItemId = dbConnection.execute("""
         INSERT INTO inventory_item (inventoryId, itemId, quantity)
         VALUES (?, ?, ?)
-    """, (inventoryId, itemId, quantity))
+    """, (inventoryId, itemId, quantity)).lastrowid
 
     dbConnection.commit()
     dbConnection.close()
+
+    return inventoryItemId
 
 @pytest.fixture
 def add_itemsForTest():
@@ -252,8 +264,9 @@ def add_itemsForTest():
 
     ## I used a list to give the values for the item insert.
     items = [
-        ("Shield", "Armour", 20, 100, 0, None),
-        ("Helmet", "Armour", 5, 25, 0, None)
+        ("Shield", "Armour", 20, 100, 0, "RHand"),
+        ("Helmet", "Armour", 5, 25, 0, None),
+        ("Torch", "Equipment", 2, 10, 0, "LHand")
     ]
 
     ## used a for loop to implement an item within the items list
@@ -294,3 +307,26 @@ def add_itemsForTest():
 
     dbConnection.commit()
     dbConnection.close()
+
+def insertTestEquipment(inventoryItemId, slot):
+    dbConnection = get_connection()
+
+    dbConnection.execute("""
+        INSERT INTO equipment (inventoryItemId, equipmentSlot)
+        VALUES (?, ?)
+    """, (inventoryItemId, slot))
+
+    dbConnection.commit()
+    dbConnection.close()
+
+def getInventoryItemId(inventoryId, itemId):
+    dbConnection = get_connection()
+
+    result = dbConnection.execute("""
+        SELECT inventoryItemId FROM inventory_item
+        WHERE inventoryId = ? AND itemId = ?
+    """, (inventoryId, itemId)).fetchone()
+
+    dbConnection.close()
+
+    return result[0] if result is not None else None

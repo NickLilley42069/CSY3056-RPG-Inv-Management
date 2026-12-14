@@ -19,7 +19,7 @@ from src.database.connection import get_connection
 def test_calculateWeight(itemName, quantity, weightTotal, add_itemsForTest, testInventoryId):
     inventoryId = testInventoryId ##fixture function built to replace hardcoding a value
 
-    shieldId, helmetId = add_itemsForTest ##added the sheidl and helmet from the function used for adding test items
+    shieldId, helmetId, torchId = add_itemsForTest ##added the sheidl and helmet from the function used for adding test items
     swordId = getItemDetails("Sword", "id") ##retrieve the sword id from the database
 
     ##the function insertTestItems is used here to add the inventoryId and the individual id's from the sword, helmet, shield 
