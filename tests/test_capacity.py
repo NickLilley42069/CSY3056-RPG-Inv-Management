@@ -5,17 +5,68 @@ from src.InvCapacity import checkSlots, checkWeight, stackItems, calcTotalInvWei
 from src.database.connection import get_connection
 
 ## T05: Calculate total inventory weight
-def test_calculateWeight():
+@pytest.fixture
+def add_itemsForTest():
     dbConnection = get_connection()
+    itemIds = []
 
-    dbConnection.execute("DELETE FROM inventory_item WHERE inventoryId = 6")
-    dbConnection.execute("INSERT INTO inventory_item (inventoryId, itemId, quantity) VALUES (6, 7, 1)")
-    dbConnection.execute("INSERT INTO inventory_item (inventoryId, itemId, quantity) VALUES (6, 8, 3)")
+    items = [
+        ("Shield", "Armour", 20, 100, 0, None),
+        ("Helmet", "Armour", 5, 25, 0, None)
+    ]
+
+    for item in items:
+        itemId = dbConnection.execute(
+        """INSERT INTO item (
+            itemName, itemType, itemWeight,
+            itemValue, stackable, equipmentSlot
+        )
+        VALUES (?, ?, ?, ?, ?, ?)""", item).lastrowid
+
+        itemIds.append(itemId)
 
     dbConnection.commit()
     dbConnection.close()
 
-    assert calcTotalInvWeight(6) == 11
+    yield itemId
+
+    ##removing the items
+
+    dbConnection = get_connection()
+
+    for itemId in itemIds:
+        dbConnection.execute(
+            "DELETE FROM inventory_item WHERE itemId = ?", (itemId,)
+        )
+
+        dbConnection.execute(
+            "DELETE FROM item WHERE itemId = ?", (itemId,)
+        )
+
+    dbConnection.commit()
+    dbConnection.close()
+
+@pytest.mark.parametrize ("itemName, quantity, weightTotal", [
+    ("Sword", 1, 5),
+    ("Helmet", 2, 10),
+    ("Shield", 2, 40)
+])
+def test_calculateWeight(itemName, quantity, weightTotal, add_itemsForTest):
+    inventoryId = 6
+    dbConnection = get_connection()
+
+    dbConnection.execute(
+    "DELETE FROM inventory_item WHERE inventoryId = ?",
+    (inventoryId,))
+
+    itemId = dbConnection.execute("SELECT itemId FROM item WHERE itemName = ?", (itemName,)).fetchone()[0]
+    dbConnection.execute("INSERT INTO inventory_item (inventoryId, itemId, quantity) VALUES (?, ?, ?)", (inventoryId, itemId, quantity))
+
+    dbConnection.commit()
+    dbConnection.close()
+
+    assert calcTotalInvWeight(inventoryId) == weightTotal
+
 
 ## T06: Calculate occupied inventory slots
 def test_calculateSlots():
