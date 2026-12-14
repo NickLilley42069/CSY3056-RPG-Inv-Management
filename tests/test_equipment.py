@@ -1,7 +1,7 @@
 import pytest
 
 from src.database.connection import get_connection
-from test_system import testInventoryId, getItemDetails, add_torchForTest, insertTestItem, insertTestEquipment, add_itemsForTest, getInventoryItemId
+from test_system import testInventoryId, getItemDetails, insertTestItem, insertTestEquipment, add_itemsForTest, getInventoryItemId
 from src.invManagement import addItem
 from src.InvCapacity import overcumbering, inventorySlots
 from src.equipManagement import equipItem, unequipItem, itemCompatibility, checkSlotAvailability, getEquipmentSlots
@@ -21,9 +21,9 @@ def test_equipItem(testInventoryId):
 
 
 ## T12: Unequip a torch
-def test_unequipItem(testInventoryId):
+def test_unequipItem(testInventoryId, add_itemsForTest):
     inventoryId = testInventoryId
-    shieldId, helmetId, torchId = getItemDetails("Torch", "id") ##uses torchId to get the torch item within the itemDetails function
+    shieldId, helmetId, torchId = add_itemsForTest ##uses torchId to get the torch item within the itemDetails function
 
     ##calls the torch under a new parameter of inventoryItemId so that it can work with equipItem
     inventoryItemId = insertTestItem(inventoryId, torchId, 1)
