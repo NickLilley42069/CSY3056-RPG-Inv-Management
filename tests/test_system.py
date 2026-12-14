@@ -274,7 +274,7 @@ def add_itemsForTest():
 
     ## pass itemId using yield so that it can return values in a sequence
     ## before removing it - this is essentially a pause feature of a function.
-    yield itemId
+    yield itemIds
 
     ##removing the items
 

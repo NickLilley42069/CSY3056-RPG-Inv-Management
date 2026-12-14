@@ -1,7 +1,7 @@
 import pytest
 
 from src.invManagement import addItem, isStackable, removeItem
-from test_system import testInventoryId, getItemDetails, insertTestItem
+from test_system import testInventoryId, getItemDetails, insertTestItem, add_itemsForTest
 from src.InvCapacity import checkSlots, checkWeight, stackItems, calcTotalInvWeight, calcOccupiedSlots
 from src.database.connection import get_connection
 
@@ -133,7 +133,7 @@ def test_itemStackability(itemId, expected):
     assert isStackable(itemId) == expected
 
 ## T17: Recalculate capacity after removing an item
-def test_recalculateCapacity():
+def test_recalculateCapacity(testInventoryId):
     inventoryId = testInventoryId
 
     ##used to call a sword and potion under each parameter by using the getItemDetails function
