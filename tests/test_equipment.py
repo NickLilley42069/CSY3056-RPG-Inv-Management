@@ -1,10 +1,9 @@
 import pytest
 
 from src.database.connection import get_connection
-from tests.test_system import testInventoryId, getItemDetails, insertTestItem, insertTestEquipment, add_itemsForTest, getInventoryItemId
+from tests.helpers import testInventoryId, insertTestItem, getInventoryItemId, getItemDetails, insertTestEquipment
 from src.invManagement import addItem
-from src.InvCapacity import overcumbering, inventorySlots
-from src.equipManagement import equipItem, unequipItem, itemCompatibility, checkSlotAvailability, getEquipmentSlots
+from src.equipManagement import equipItem, unequipItem, itemCompatibility, checkSlotAvailability, getEquipmentSlots, getEquippedSlot
 
 ## T11: Equip a sword
 def test_equipItem(testInventoryId):
@@ -107,10 +106,7 @@ def test_addEquipUnequip(testInventoryId, add_itemsForTest):
     ##needs to access the equipment table to search for the record that matches for the shield
     dbConnection = get_connection()
 
-    shieldResult = dbConnection.execute("""
-        SELECT equipmentSlot FROM equipment
-        WHERE inventoryItemId = ?
-    """, (inventoryItemId,)).fetchone() #retrieves only that record within this table
+    shieldResult = getEquippedSlot(inventoryItemId)
 
     dbConnection.close()
 
@@ -122,11 +118,7 @@ def test_addEquipUnequip(testInventoryId, add_itemsForTest):
     ##opens another db connection in order to do unequipt
     dbConnection = get_connection()
 
-    ##query that checks there is nothing in that slot
-    shieldUnequipResult = dbConnection.execute("""
-        SELECT * FROM equipment
-        WHERE inventoryItemId = ?
-    """, (inventoryItemId,)).fetchone()
+    shieldResult = getEquippedSlot(inventoryItemId)
 
     dbConnection.close()
 

@@ -1,7 +1,7 @@
 import pytest
 
 from src.invManagement import addItem, isStackable, removeItem
-from tests.test_system import testInventoryId, getItemDetails, insertTestItem, add_itemsForTest
+from tests.helpers import testInventoryId, insertTestItem, getItemDetails
 from src.InvCapacity import checkSlots, checkWeight, stackItems, calcTotalInvWeight, calcOccupiedSlots
 from src.database.connection import get_connection
 

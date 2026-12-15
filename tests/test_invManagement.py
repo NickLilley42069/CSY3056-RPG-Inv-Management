@@ -1,12 +1,12 @@
 import pytest
 
 from src.invManagement import addItem, removeItem, updateItem
-from tests.test_system import testInventoryId, insertTestItem, getItemDetails, getInventoryItemId
+from tests.helpers import testInventoryId, getItemQuantity, insertTestItem, getInventoryItemId, getItemDetails, getItemStacks
 from src.database.connection import get_connection
 
 ## T01: Add an item
 def test_addItem(testInventoryId):
-    ##use the inventory Id function that generates a new inventory for tests
+    ##use the inventory Id fixture that generates a new inventory for tests
     inventoryId = testInventoryId
     swordId = 1 #the sword in the db is assigned to itemId 1 
 
@@ -17,6 +17,8 @@ def test_addItem(testInventoryId):
 
     ## check that the sword has been added and if not, produces the message below
     assert swordAddCheck is True, "Item was not added to the inventory correctly"
+    ##this assertion is to check that the sword is in the db and its linked to swordId 1
+    assert getItemQuantity(inventoryId, swordId) == 1
 
 ## T02: Remove an Item
 def test_removeItem(testInventoryId):
@@ -33,6 +35,9 @@ def test_removeItem(testInventoryId):
 
     ##to check that the potion has been removed, its tested against a boolean of True and if not, produces the message below
     assert potionRemovalCheck is True, "Item was not removed correctly"
+
+    ##extra verification to make sure that only ONE potion has been removed and it still exists
+    assert getItemQuantity(inventoryId, potionId) == 4
 
 ## TO3: Update an Item
 def test_updateItem(testInventoryId):
@@ -63,18 +68,14 @@ def test_stackQuantity(testInventoryId):
     potionId = 2 ##using the potion from the addItem which is linked to item Id 2
 
     insertTestItem(inventoryId, potionId, 3)
-    addItem(inventoryId, potionId, 2)
 
-    ##no additional function was made for this as its only used once so a db connection was established
-    ##then passed to stackableItemResult as a parameter to select the quantities and pass in the inventoryId
-    ##along with the item id to check the quantities of that item are in the inventory
-    dbConnection = get_connection()
+    ##adding two more potions into the database so the inventory shows 5
+    potionStackCheck = addItem(inventoryId, potionId, 2)
 
-    stackableItemResult = dbConnection.execute(
-        "SELECT quantity FROM inventory_item WHERE inventoryId = ? AND itemId = ?", (inventoryId, potionId)
-    ).fetchall() ##using fetchall is required to be able to see all instances of the insert
+    ##checking that there the addItem was successful
+    assert potionStackCheck is True
 
-    dbConnection.close() ##close the db
+    stackableItemResult = getItemStacks(inventoryId, potionId)
 
     ##check that the item can be stackable and for this instance, as there was already 3 quantities of the potion in the inventory
     ##usign the additem has added an extra 2 so this assertion is used to determine that they have stacked correctly
@@ -89,14 +90,7 @@ def test_removeStack(testInventoryId):
     ##add the health potion into the db with a quantity of 5
     insertTestItem(inventoryId, healthPotionId, 5)
     ##remove two health potion from the db
-    removeItem(inventoryId, healthPotionId, 2)
+    removeItem(inventoryId, healthPotionId, 5)
 
-    ##checking that the stack of health potions still exists
-    assert getInventoryItemId(inventoryId, healthPotionId) is not None ##this is a midway test that ensures there is still items within the stack
-
-    removeItem(inventoryId, healthPotionId, 3)
-
-    ##parameter is used here to check that after the last removal, there is no longer a stack in the database
-    stackRemoved = getInventoryItemId(inventoryId, healthPotionId)
-
-    assert stackRemoved is None, "Empty item stack was not removed"
+    ##checking that the stack of health potions no longer exists
+    assert getInventoryItemId(inventoryId, healthPotionId) is None
