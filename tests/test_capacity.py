@@ -28,27 +28,39 @@ def test_calculateWeight(itemName, quantity, weightTotal, testInventoryId):
 ## T06: Calculate occupied inventory slots
 def test_calculateSlots(testInventoryId):
     inventoryId = testInventoryId ##using the fixture function built for adding a test inventory id instead of a hardcoded one
+    swordId = getItemDetails("Sword", "id")
+    hPotionId = getItemDetails("Health Potion", "id")
 
-    ##using a list of items to define what they are as well as the quantities for testing 
-    items = [
-        ("Sword", 1),
-        ("Health Potion", 5)
-    ]
-    ##by using the for loop and the above list to retrieve the values and inserting them whilst passing it into the inventory
-    for itemName, quantity in items:
-        ##using a for loop to check the items name and the quantities match up by calling the getItemDetails function and 
-        # returning the id along with inserting it via insertTestItem
-        itemId = getItemDetails(itemName, "id")
-        insertTestItem(inventoryId, itemId, quantity)
+    ##makes sure that the inventory is initially empty
+    assert calcOccupiedSlots(inventoryId) == 0
 
-    ##checks that it caclculates the occupied slots in the inventory and it equals to 2
+    ##adds the sword into the inventory
+    insertTestItem(inventoryId, swordId, 1)
+
+    ##checks that only one slot is used
+    assert calcOccupiedSlots(inventoryId) == 1
+
+    ##checks that the potion is in the inventory
+    insertTestItem(inventoryId, hPotionId, 5)
+
+    ##checks that there is 2 slots used in the inventory
     assert calcOccupiedSlots(inventoryId) == 2
+
+    ##calculates the remaining inventory slots
+    maxSlots = 20
+    remainingSlots = maxSlots - calcOccupiedSlots(inventoryId)
+
+    ##checks that 18 slots remain available
+    assert remainingSlots == 18
+
 
 ## T07: Slot capacity boundary testing
 @pytest.mark.parametrize("usedSlots, maxSlots, expected", [
-    (4, 5, True),
-    (5, 5, False),
-    (6, 5, False)
+    (0, 20, True),
+    (15, 20, True),
+    (19, 20, True),
+    (20, 20, False),
+    (21, 20, False)
 ])
 def test_slotBoundary(usedSlots, maxSlots, expected):
     assert checkSlots(usedSlots, maxSlots) == expected
@@ -70,25 +82,26 @@ def test_stackItems():
 
 ## T09: Add an item that reaches maximum weight
 def test_reachMaxWeight(testInventoryId):
-    dbConnection = get_connection() #open db
     inventoryId = testInventoryId
+    swordId = getItemDetails("Sword", "id")
+    hPotionId = getItemDetails("Health Potion", "id")
 
-    dbConnection.commit() #commit and close the db
-    dbConnection.close()
+    ##insert the sword to get a current weight in this inventory
+    insertTestItem(inventoryId, hPotionId, 50)
 
-    ##create a list with the items and their values
-    items = [
-        ("Health Potion", 90, 90),
-        ("Sword", 2, 100)
-    ]
-    ##for loop to look for items with names, quantities, expected weights in item and fetch it
-    ##assert the items from the list above here and allow it to return true as well as caclculate the weight
-    ##of this inventory and make sure it totals to the expected weight 
-    for itemName, quantity, expectedWeight in items:
-        itemId = getItemDetails(itemName, "id")
+    assert calcTotalInvWeight(inventoryId) == 50
 
-        assert addItem(inventoryId, itemId, quantity) is True
-        assert calcTotalInvWeight(inventoryId) == expectedWeight
+    ##adds three swords and verifies the updated weight
+    addItem(inventoryId, swordId, 3) is True
+    assert calcTotalInvWeight(inventoryId) == 65
+
+    ##
+    addItem(inventoryId, hPotionId, 35) is True
+    assert calcTotalInvWeight(inventoryId) == 100
+
+    ##checks to make sure that nothing else can be added to the inventory
+    assert addItem(inventoryId, swordId, 2) is False
+
 
 ## T14: Parameterised weight calculations
 @pytest.mark.parametrize("itemName, quantity, expectedWeight", [
@@ -112,17 +125,18 @@ def test_weightQuantities(itemName, quantity, expectedWeight, testInventoryId):
 ## T15: Check stackability of different item types
 
 ##use parametrize to pass itemId and a boolean value of whether that item can be stacked or not
-@pytest.mark.parametrize("itemId, expected", [
-    (1, False),
-    (2, True),
-    (4, False),
-    (5, True),
-    (6, True)
+@pytest.mark.parametrize("itemName, expected", [
+    ("Sword", False),
+    ("Gold", True),
+    ("Greatsword", False),
+    ("Health Potion", True),
+    ("Potion", True)
 ])
-def test_itemStackability(itemId, expected):
+def test_itemStackability(itemName, expected):
     ##simple test that asserts the isStackable function by passing the itemId and seeing if that item matches the boolean
     ##value of if it can be stacked or not; e.g. if its a non-stackable item, it should return False which would be passed from
     ##parametrized function as False so it matches the expected output.
+    itemId = getItemDetails(itemName, "id")
     assert isStackable(itemId) == expected
 
 ## T17: Recalculate capacity after removing an item
