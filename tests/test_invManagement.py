@@ -44,7 +44,7 @@ def test_updateItem(testInventoryId):
     ##use the inventory Id function that generates a new inventory for tests
     inventoryId = testInventoryId
 
-    oldSwordId = getItemDetails("Iron Sword", "id")
+    oldSwordId = getItemDetails("Sword", "id")
     ##this would work for a scenario where the iron sword has been enchanted
     upgradedSwordId = getItemDetails("(ENCHANTED) Iron Sword", "id")
 

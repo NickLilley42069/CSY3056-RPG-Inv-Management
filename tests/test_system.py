@@ -14,18 +14,22 @@ def test_invRegression(testInventoryId):
     ##adds an item to this inventory and checks the items quantity is equal to 2
     addItem(inventoryId, potionId, 2)
     assert getItemQuantity(inventoryId, potionId) == 2
+    assert calcOccupiedSlots(inventoryId) == 1
 
     ##adds another 3 quantities to that item to equal 5
     addItem(inventoryId, potionId, 3)
     assert getItemQuantity(inventoryId, potionId) == 5
+    assert calcOccupiedSlots(inventoryId) == 1
 
     ##removes 2 potions from the inventory and makes sure it still equals to 3
     removeItem(inventoryId, potionId, 2)
     assert getItemQuantity(inventoryId, potionId) == 3
+    assert calcOccupiedSlots(inventoryId) == 1
 
     ##checks that when the item is removed a final time that it equals to none
     removeItem(inventoryId, potionId, 3)
     assert getInventoryItemId(inventoryId, potionId) is None
+    assert calcOccupiedSlots(inventoryId) == 0
 
 ## T19: Equipment management regression testing
 def test_equipRegression(testInventoryId):
@@ -33,25 +37,25 @@ def test_equipRegression(testInventoryId):
     itemId = getItemDetails("Sword", "id")
 
     ##creates two items and inserts them as test items
-    firstItem = insertTestItem(inventoryId, itemId, 1)
-    secondItem = insertTestItem(inventoryId, itemId, 1)
+    ironSword = insertTestItem(inventoryId, itemId, 1)
+    steelSword = insertTestItem(inventoryId, itemId, 1)
 
     ##checks that the firstItem is currently equipt in the Right hand
     ##and that the second item is not so that it can be verified further down
-    assert equipItem(firstItem, "RHand") is True
-    assert equipItem(secondItem, "RHand") is False
+    assert equipItem(ironSword, "RHand") is True
+    assert equipItem(steelSword, "RHand") is False
 
     ##swaps the order to unequip the first item and equip the second in the right hand slot
-    unequipItem(firstItem)
-    assert equipItem(secondItem, "RHand") is True
+    unequipItem(ironSword)
+    assert equipItem(steelSword, "RHand") is True
 
     ##unequips the second item
-    unequipItem(secondItem)
+    unequipItem(steelSword)
 
     ##used the function in helpers to get the equipment records and pass in the records of what the first item and second item is as the result
-    result = getEquipmentRecords(firstItem, secondItem)
+    currentlyEquip = getEquipmentRecords(ironSword, steelSword)
 
-    assert result == [], "Items were not unequipped correctly"
+    assert currentlyEquip == [], "Items were not unequipped correctly"
     
 
 ## T20: Complete inventory system workflow
