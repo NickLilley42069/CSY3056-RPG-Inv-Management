@@ -8,7 +8,7 @@ from src.database.connection import get_connection
 def test_addItem(testInventoryId):
     ##use the inventory Id fixture that generates a new inventory for tests
     inventoryId = testInventoryId
-    swordId = 1 #the sword in the db is assigned to itemId 1 
+    swordId = getItemDetails("Sword", "id")
 
     ## add a sword to the players inventory
     ##inventoryId is used to make a new inventory, swordId just references the sword in the db
@@ -24,7 +24,7 @@ def test_addItem(testInventoryId):
 def test_removeItem(testInventoryId):
     ##use the inventory Id function that generates a new inventory for tests
     inventoryId = testInventoryId
-    potionId = 2 #the itemId for the potion is 2 in the db
+    potionId = getItemDetails("Potion", "id")
 
     ##adding the insertTestItem function allows for a fresh insert so that it can be removed by the parameter below
     insertTestItem(inventoryId, potionId, 5)
@@ -65,7 +65,7 @@ def test_updateItem(testInventoryId):
 ## T04: Stack multiple quantities of an Item
 def test_stackQuantity(testInventoryId):
     inventoryId = testInventoryId
-    potionId = 2 ##using the potion from the addItem which is linked to item Id 2
+    potionId = getItemDetails("Potion", "id")
 
     insertTestItem(inventoryId, potionId, 3)
 
@@ -85,7 +85,7 @@ def test_stackQuantity(testInventoryId):
 def test_removeStack(testInventoryId):
     ##use the inventory Id function that generates a new inventory for tests
     inventoryId = testInventoryId
-    healthPotionId = 5 ##using health potion as it has other quantities in the db and i dont want to keep removing from the basic potion
+    healthPotionId = getItemDetails("Health Potion", "id")
 
     ##add the health potion into the inventory with a quantity of 5
     insertTestItem(inventoryId, healthPotionId, 5)

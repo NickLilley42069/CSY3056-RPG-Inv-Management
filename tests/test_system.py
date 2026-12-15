@@ -4,33 +4,33 @@ from src.invManagement import addItem, removeItem
 from src.InvCapacity import calcTotalInvWeight, calcOccupiedSlots
 from src.equipManagement import equipItem, unequipItem
 from src.database.connection import get_connection
-from tests.helpers import testInventoryId, getItemQuantity, insertTestItem, getInventoryItemId, getEquipmentRecords
+from tests.helpers import testInventoryId, getItemQuantity, insertTestItem, getInventoryItemId, getEquipmentRecords, getItemDetails
 
 ## T18: Inventory management regression testing
 def test_invRegression(testInventoryId):
     inventoryId = testInventoryId
-    itemId = 2 ##using a basic itemId
+    potionId = getItemDetails("Potion", "id") ##using potions for this regression test as it will allow stacking from a logical point better than sword would
 
     ##adds an item to this inventory and checks the items quantity is equal to 2
-    addItem(inventoryId, itemId, 2)
-    assert getItemQuantity(inventoryId, itemId) == 2
+    addItem(inventoryId, potionId, 2)
+    assert getItemQuantity(inventoryId, potionId) == 2
 
     ##adds another 3 quantities to that item to equal 5
-    addItem(inventoryId, itemId, 3)
-    assert getItemQuantity(inventoryId, itemId) == 5
+    addItem(inventoryId, potionId, 3)
+    assert getItemQuantity(inventoryId, potionId) == 5
 
     ##removes 2 potions from the inventory and makes sure it still equals to 3
-    removeItem(inventoryId, itemId, 2)
-    assert getItemQuantity(inventoryId, itemId) == 3
+    removeItem(inventoryId, potionId, 2)
+    assert getItemQuantity(inventoryId, potionId) == 3
 
     ##checks that when the item is removed a final time that it equals to none
-    removeItem(inventoryId, itemId, 3)
-    assert getInventoryItemId(inventoryId, itemId) is None
+    removeItem(inventoryId, potionId, 3)
+    assert getInventoryItemId(inventoryId, potionId) is None
 
 ## T19: Equipment management regression testing
 def test_equipRegression(testInventoryId):
     inventoryId = testInventoryId
-    itemId = 1
+    itemId = getItemDetails("Sword", "id")
 
     ##creates two items and inserts them as test items
     firstItem = insertTestItem(inventoryId, itemId, 1)
@@ -57,8 +57,8 @@ def test_equipRegression(testInventoryId):
 ## T20: Complete inventory system workflow
 def test_systemTrade(testInventoryId):
     inventoryId = testInventoryId
-    swordId = 1
-    potionId = 5
+    swordId = getItemDetails("Sword", "id")
+    potionId = getItemDetails("Potion", "id")
 
     ##adding items to the database - 1 sword and 10 potions
     addItem(inventoryId, swordId, 1)

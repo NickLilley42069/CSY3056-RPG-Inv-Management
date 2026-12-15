@@ -6,30 +6,23 @@ from src.InvCapacity import checkSlots, checkWeight, stackItems, calcTotalInvWei
 from src.database.connection import get_connection
 
 ## T05: Calculate total inventory weight
-
-## added a pytest fixture to temporarily add a shield and a helmet
-## for testing
-
 ##use a parameterized test to use the same function but with different values
 @pytest.mark.parametrize ("itemName, quantity, weightTotal", [
     ("Sword", 1, 5),
     ("Helmet", 2, 10),
     ("Shield", 2, 40)
 ])
-def test_calculateWeight(itemName, quantity, weightTotal, add_itemsForTest, testInventoryId):
+def test_calculateWeight(itemName, quantity, weightTotal, testInventoryId):
     inventoryId = testInventoryId ##fixture function built to replace hardcoding a value
 
-    shieldId, helmetId, torchId = add_itemsForTest ##added the sheidl and helmet from the function used for adding test items
-    swordId = getItemDetails("Sword", "id") ##retrieve the sword id from the database
+    itemId = getItemDetails(itemName, "id")
 
     ##the function insertTestItems is used here to add the inventoryId and the individual id's from the sword, helmet, shield 
     ##along with the quantities of what is present to a fixture
-    insertTestItem(inventoryId, swordId, 1)
-    insertTestItem(inventoryId, shieldId, 2)
-    insertTestItem(inventoryId, helmetId, 2)
+    insertTestItem(inventoryId, itemId, quantity)
 
     ##checks the inventory weight is 55 via the inventoryId
-    assert calcTotalInvWeight(inventoryId) == 55
+    assert calcTotalInvWeight(inventoryId) == weightTotal
 
 
 ## T06: Calculate occupied inventory slots
