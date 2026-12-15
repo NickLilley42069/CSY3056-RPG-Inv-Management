@@ -2,51 +2,56 @@ from src.database.connection import get_connection
 from src.InvCapacity import inventorySlots, overcumbering
 from src.InvCapacity import stackItems, isStackable, existingStack
 
-## Inventory Management
-def addItem(inventory_id, item_id, quantity=1):
+##FR01: Add an Item
+def addItem(inventoryId, itemId, quantity=1):
 
- # Check inventory weight capacity
-    if not overcumbering(inventory_id, item_id, quantity):
+    ##checks the quantity and the weight restrictions
+    if quantity <= 0:
         return False
 
-    # Check whether the item can be stacked
-    if isStackable(item_id):
-        stack = existingStack(inventory_id, item_id)
-
-        if stack is not None:
-            newQuantity = stackItems(stack[1], quantity)
-
-            dbConnection = get_connection()
-
-            dbConnection.execute("""
-                UPDATE inventory_item
-                SET quantity = ?
-                WHERE inventoryItemId = ?
-            """, (newQuantity, stack[0]))
-
-            dbConnection.commit()
-            dbConnection.close()
-
-            return True
-
-    # Check inventory slot capacity
-    if not inventorySlots(inventory_id):
+    if not overcumbering(inventoryId, itemId, quantity):
         return False
-    
+
+    ##sets the stack to none so it can be tested in an if statement to determine if this item is stackable stack
+    stack = None
+
+    if isStackable(itemId):
+        stack = existingStack(inventoryId, itemId)
+
+    ##makes sure if there is no slots in the inventory than the item wont be added
+    if stack is not None and not inventorySlots(inventoryId):
+        return False
+
+   ##opens the db
     dbConnection = get_connection()
 
-    dbConnection.execute("""
-        INSERT INTO inventory_item
-        (inventoryId, itemId, quantity)
-        VALUES (?, ?, ?)
-    """, (inventory_id, item_id, quantity))
+    ##checks that if there is a stack, instead of making a new slot in the inventory for the item, it instead stacks up
+    ##and increases the quantity by running an update query
+    if stack is not None:
+        inventoryItemId, currentQuantity = stack
+        newQuantity = stackItems(currentQuantity, quantity)
+
+        dbConnection.execute("""
+            UPDATE inventory_item
+            SET quantity = ?
+            WHERE inventoryItemId = ?
+        """, (newQuantity, inventoryItemId))
+
+    ##if there is no stack in the inventory, then it simply inserts into the inventory
+    else:
+        dbConnection.execute("""
+            INSERT INTO inventory_item
+            (inventoryId, itemId, quantity)
+            VALUES (?, ?, ?)
+        """, (inventoryId, itemId, quantity))
 
     dbConnection.commit()
     dbConnection.close()
 
     return True
 
-def removeItem(inventory_id, item_id, quantity=1):
+##FR02: Remove an Item
+def removeItem(inventoryId, itemId, quantity=1):
     dbConnection = get_connection()
 
     try:
@@ -54,7 +59,7 @@ def removeItem(inventory_id, item_id, quantity=1):
             SELECT inventoryItemId, quantity
             FROM inventory_item
             WHERE inventoryId = ? AND itemId = ?        
-        """, (inventory_id, item_id)).fetchone()
+        """, (inventoryId, itemId)).fetchone()
         
         if result is None:
             return False
@@ -84,14 +89,15 @@ def removeItem(inventory_id, item_id, quantity=1):
     finally:
         dbConnection.close()
 
-def updateItem(inventory_id, item_id, new_item_id):
+##FR03: Update an Item
+def updateItem(inventoryId, itemId, newItemId):
     dbConnection = get_connection()
 
     dbConnection.execute("""
         UPDATE inventory_item
         SET itemId = ?
         WHERE inventoryId = ? AND itemId = ?        
-    """, (new_item_id, inventory_id, item_id))
+    """, (newItemId, inventoryId, itemId))
 
     dbConnection.commit()
     dbConnection.close()
