@@ -87,10 +87,12 @@ def test_removeStack(testInventoryId):
     inventoryId = testInventoryId
     healthPotionId = 5 ##using health potion as it has other quantities in the db and i dont want to keep removing from the basic potion
 
-    ##add the health potion into the db with a quantity of 5
+    ##add the health potion into the inventory with a quantity of 5
     insertTestItem(inventoryId, healthPotionId, 5)
-    ##remove two health potion from the db
-    removeItem(inventoryId, healthPotionId, 5)
 
     ##checking that the stack of health potions no longer exists
+    stackRemovalCheck = removeItem(inventoryId, healthPotionId, 5)
+
+    ##checks that the stack was removed and makes sure that there is no healthpotion that exists in the inventory
+    assert stackRemovalCheck is True, "Stack removal was unsuccessful"
     assert getInventoryItemId(inventoryId, healthPotionId) is None
