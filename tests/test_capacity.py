@@ -1,7 +1,7 @@
 import pytest
 
 from src.invManagement import addItem, isStackable, removeItem
-from test_system import testInventoryId, getItemDetails, insertTestItem, add_itemsForTest
+from tests.test_system import testInventoryId, getItemDetails, insertTestItem, add_itemsForTest
 from src.InvCapacity import checkSlots, checkWeight, stackItems, calcTotalInvWeight, calcOccupiedSlots
 from src.database.connection import get_connection
 
@@ -94,7 +94,7 @@ def test_reachMaxWeight(testInventoryId):
     for itemName, quantity, expectedWeight in items:
         itemId = getItemDetails(itemName, "id")
 
-        assert addItem(inventoryId, itemId, quantity) == True
+        assert addItem(inventoryId, itemId, quantity) is True
         assert calcTotalInvWeight(inventoryId) == expectedWeight
 
 ## T14: Parameterised weight calculations
@@ -113,7 +113,7 @@ def test_weightQuantities(itemName, quantity, expectedWeight, testInventoryId):
     itemId = getItemDetails(itemName, "id") ##using the getItemDetails function that will return the items details but specifically the id attribute
 
     ##checks that the inventory matches the items and their quantities are corect before calculating the total weight of the inventory
-    assert addItem(inventoryId, itemId, quantity) == True
+    assert addItem(inventoryId, itemId, quantity) is True
     assert calcTotalInvWeight(inventoryId) == expectedWeight
 
 ## T15: Check stackability of different item types

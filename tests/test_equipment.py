@@ -1,7 +1,7 @@
 import pytest
 
 from src.database.connection import get_connection
-from test_system import testInventoryId, getItemDetails, insertTestItem, insertTestEquipment, add_itemsForTest, getInventoryItemId
+from tests.test_system import testInventoryId, getItemDetails, insertTestItem, insertTestEquipment, add_itemsForTest, getInventoryItemId
 from src.invManagement import addItem
 from src.InvCapacity import overcumbering, inventorySlots
 from src.equipManagement import equipItem, unequipItem, itemCompatibility, checkSlotAvailability, getEquipmentSlots
