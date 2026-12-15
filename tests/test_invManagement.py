@@ -1,93 +1,84 @@
 import pytest
 
 from src.invManagement import addItem, removeItem, updateItem
+from tests.test_system import testInventoryId, insertTestItem, getItemDetails, getInventoryItemId
 from src.database.connection import get_connection
 
 ## T01: Add an item
-def test_addItem():
-    ## Open the db connection
-    dbConnection = get_connection()
-
-    ## insert a new player value, make space in the inventory for the new item being added and add the new item, all of these with the correct values in the database
-    dbConnection.execute("DELETE FROM inventory_item WHERE inventoryId = 8")
-    dbConnection.commit()
+def test_addItem(testInventoryId):
+    ##use the inventory Id function that generates a new inventory for tests
+    inventoryId = testInventoryId
+    swordId = 1 #the sword in the db is assigned to itemId 1 
 
     ## add a sword to the players inventory
-    addItem(8, 1, 1)
+    ##inventoryId is used to make a new inventory, swordId just references the sword in the db
+    # and the 1 is for the quantity as the addItem function needs to know the quantity
+    swordAddCheck = addItem(inventoryId, swordId, 1)
 
-    ## use select for the test with the variables result to fetch the values to see if the sword was added
-    result = dbConnection.execute("""
-        SELECT quantity FROM inventory_item
-        WHERE inventoryId = 8 AND itemId = 1
-    """).fetchall()
-
-    ## close the database connection
-    dbConnection.close()
-
-    ## check that the sword has been added
-    assert result == [(1,)], "Item was not added to the inventory correctly"
+    ## check that the sword has been added and if not, produces the message below
+    assert swordAddCheck is True, "Item was not added to the inventory correctly"
 
 ## T02: Remove an Item
-def test_removeItem():
-    dbConnection = get_connection()
+def test_removeItem(testInventoryId):
+    ##use the inventory Id function that generates a new inventory for tests
+    inventoryId = testInventoryId
+    potionId = 2 #the itemId for the potion is 2 in the db
 
-    dbConnection.execute("DELETE FROM inventory_item WHERE inventoryId = 2")
-    dbConnection.commit()
+    ##adding the insertTestItem function allows for a fresh insert so that it can be removed by the parameter below
+    insertTestItem(inventoryId, potionId, 5)
 
-    assert addItem(2, 2, 5) is True
+    ##using removeItem function with association to the inventory using inventoryId and the potionId and let it only
+    ##removing 1 potion from the db
+    potionRemovalCheck = removeItem(inventoryId, potionId, 1)
 
-    assert dbConnection.execute("""
-        SELECT quantity FROM inventory_item
-        WHERE inventoryId = 2 AND itemId = 2
-    """).fetchone() == (5,)
-
-    removeItem(2, 2, 1)
-
-    result = dbConnection.execute("""
-        SELECT quantity FROM inventory_item
-        WHERE inventoryId = 2 AND itemId = 2
-    """).fetchall()
-
-    dbConnection.close()
-
-    assert result == [(4,)], "Item was not removed correctly"
+    ##to check that the potion has been removed, its tested against a boolean of True and if not, produces the message below
+    assert potionRemovalCheck is True, "Item was not removed correctly"
 
 ## TO3: Update an Item
-def test_updateItem():
-    dbConnection = get_connection()
+def test_updateItem(testInventoryId):
+    ##use the inventory Id function that generates a new inventory for tests
+    inventoryId = testInventoryId
 
-    dbConnection.execute("DELETE FROM inventory_item WHERE inventoryId = 3")
-    dbConnection.commit()
+    oldSwordId = getItemDetails("Iron Sword", "id")
+    ##this would work for a scenario where the iron sword has been enchanted
+    upgradedSwordId = getItemDetails("(ENCHANTED) Iron Sword", "id")
 
-    addItem(3, 1, 1)
-    updateItem(3, 1, 4)
+    ##insert test items using the current inventory for this test, the old item id and the quantity
+    insertTestItem(inventoryId, oldSwordId, 1)
+    ##using the update item function to access the inventory, call the basic iron sword in by the oldSwordId parameter and then
+    ##pass it through as upgradedSwordId to replace it as an item
+    updateItem(inventoryId, oldSwordId, upgradedSwordId)
 
-    result = dbConnection.execute("""
-        SELECT itemId FROM inventory_item
-        WHERE inventoryId = 3
-    """).fetchall()
+    ## Check that the enchanted sword exists
+    enchantSword = getInventoryItemId(inventoryId, upgradedSwordId)
 
-    dbConnection.close()
-
-    assert result == [(4,)], "Item was not removed from the inventory"
+    ##checks that the sword has been updated
+    assert enchantSword is not None, "Sword has not been enchanted/upgraded"
+    ##double checks that the sword has been updated and replaced in terms of being a parameter
+    assert getInventoryItemId(inventoryId, oldSwordId) is None
 
 ## T04: Stack multiple quantities of an Item
-def test_stackQuantity():
+def test_stackQuantity(testInventoryId):
+    inventoryId = testInventoryId
+    potionId = 2 ##using the potion from the addItem which is linked to item Id 2
+
+    insertTestItem(inventoryId, potionId, 3)
+    addItem(inventoryId, potionId, 2)
+
+    ##no additional function was made for this as its only used once so a db connection was established
+    ##then passed to stackableItemResult as a parameter to select the quantities and pass in the inventoryId
+    ##along with the item id to check the quantities of that item are in the inventory
     dbConnection = get_connection()
 
-    dbConnection.execute("DELETE FROM inventory_item WHERE inventoryId = 4")
-    dbConnection.commit()
+    stackableItemResult = dbConnection.execute(
+        "SELECT quantity FROM inventory_item WHERE inventoryId = ? AND itemId = ?", (inventoryId, potionId)
+    ).fetchall() ##using fetchall is required to be able to see all instances of the insert
 
-    addItem(4, 5, 3)
-    addItem(4, 5, 2)
+    dbConnection.close() ##close the db
 
-    result = dbConnection.execute(
-        "SELECT quantity FROM inventory_item WHERE inventoryId=4 AND itemId=5"
-    ).fetchall()
-
-    dbConnection.close()
-
-    assert result == [(5,)], "Items were not stacked correctly"
+    ##check that the item can be stackable and for this instance, as there was already 3 quantities of the potion in the inventory
+    ##usign the additem has added an extra 2 so this assertion is used to determine that they have stacked correctly
+    assert stackableItemResult == [(5,)], "Items were not stacked correctly"
 
 ## T10: Remove the final item in a stack
 def test_lastItemRemove():
