@@ -37,20 +37,20 @@ def inventorySlots(inventory_id):
 def checkWeight(currentWeight, additionalWeight, maxWeight):
     return currentWeight + additionalWeight <= maxWeight
 
-def overcumbering(inventory_id, item_id, quantity=1):
+def overcumbering(inventoryId, itemId, quantity=1):
     dbConnection = get_connection()
 
     maxWeight = dbConnection.execute("""
         SELECT maxWeight from inventory
         WHERE inventoryId = ?
-    """, (inventory_id,)).fetchone()[0]
+    """, (inventoryId,)).fetchone()[0]
 
-    currentWeight = calcTotalInvWeight(inventory_id)
+    currentWeight = calcTotalInvWeight(inventoryId)
 
     additionalWeight = dbConnection.execute("""
         SELECT itemWeight FROM item
         WHERE itemId = ?
-    """, (item_id,)).fetchone()[0] * quantity
+    """, (itemId,)).fetchone()[0] * quantity
 
     dbConnection.close()
 
@@ -61,36 +61,36 @@ def overcumbering(inventory_id, item_id, quantity=1):
 def stackItems(currentQuantity, additionalQuantity):
     return currentQuantity + additionalQuantity
 
-def isStackable(item_id):
+def isStackable(itemId):
     dbConnection = get_connection()
 
     stackable = dbConnection.execute("""
         SELECT stackable FROM item
         WHERE itemId = ?
-    """, (item_id,)).fetchone()[0]
+    """, (itemId,)).fetchone()[0]
 
     dbConnection.close()
 
     return bool(stackable)
 
-def existingStack(inventory_id, item_id):
+def existingStack(inventoryId, itemId):
     dbConnection = get_connection()
 
     result = dbConnection.execute("""
         SELECT inventoryItemId, quantity FROM inventory_item
         WHERE inventoryId = ? AND itemId = ?
-    """, (inventory_id, item_id)).fetchone()
+    """, (inventoryId, itemId)).fetchone()
 
     dbConnection.close()
 
     return result
 
-def calcOccupiedSlots(inventory_id):
+def calcOccupiedSlots(inventoryId):
     dbConnection = get_connection()
 
     occupiedSlots = dbConnection.execute(
         "SELECT COUNT(*) FROM inventory_item WHERE inventoryId = ?",
-        (inventory_id,)
+        (inventoryId,)
     ).fetchone()[0]
 
     dbConnection.close()
