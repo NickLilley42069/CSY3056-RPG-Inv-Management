@@ -80,20 +80,23 @@ def test_stackQuantity(testInventoryId):
     ##usign the additem has added an extra 2 so this assertion is used to determine that they have stacked correctly
     assert stackableItemResult == [(5,)], "Items were not stacked correctly"
 
-## T10: Remove the final item in a stack
-def test_lastItemRemove():
-    dbConnection = get_connection()
+## T10: Remove a stack of health potions
+def test_removeStack(testInventoryId):
+    ##use the inventory Id function that generates a new inventory for tests
+    inventoryId = testInventoryId
+    healthPotionId = 5 ##using health potion as it has other quantities in the db and i dont want to keep removing from the basic potion
 
-    dbConnection.execute("DELETE FROM inventory_item WHERE inventoryId = 5")
-    dbConnection.commit()
+    ##add the health potion into the db with a quantity of 5
+    insertTestItem(inventoryId, healthPotionId, 5)
+    ##remove two health potion from the db
+    removeItem(inventoryId, healthPotionId, 2)
 
-    assert addItem(5, 6, 1) is True
-    removeItem(5, 6, 1)
+    ##checking that the stack of health potions still exists
+    assert getInventoryItemId(inventoryId, healthPotionId) is not None ##this is a midway test that ensures there is still items within the stack
 
-    result = dbConnection.execute(
-        "SELECT quantity FROM inventory_item WHERE inventoryId = 5 AND itemId = 6"
-    ).fetchall()
+    removeItem(inventoryId, healthPotionId, 3)
 
-    dbConnection.close()
+    ##parameter is used here to check that after the last removal, there is no longer a stack in the database
+    stackRemoved = getInventoryItemId(inventoryId, healthPotionId)
 
-    assert result == [], "Empty item stack was not removed"
+    assert stackRemoved is None, "Empty item stack was not removed"
