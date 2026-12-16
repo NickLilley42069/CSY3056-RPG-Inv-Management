@@ -50,15 +50,18 @@ def test_updateItem(testInventoryId):
 
     ##insert test items using the current inventory for this test, the old item id and the quantity
     insertTestItem(inventoryId, oldSwordId, 1)
+
+    ##get the inventories item id for oldSwordId
+    inventoryItemId = getInventoryItemId(inventoryId, oldSwordId)
     ##using the update item function to access the inventory, call the basic iron sword in by the oldSwordId parameter and then
     ##pass it through as upgradedSwordId to replace it as an item
-    updateItem(inventoryId, oldSwordId, upgradedSwordId)
+    updateItem(inventoryItemId, upgradedSwordId)
 
     ## Check that the enchanted sword exists
     enchantSword = getInventoryItemId(inventoryId, upgradedSwordId)
 
     ##checks that the sword has been updated
-    assert enchantSword is not None, "Sword has not been enchanted/upgraded"
+    assert enchantSword == inventoryItemId, "Sword has not been enchanted/upgraded"
     ##double checks that the sword has been updated and replaced in terms of being a parameter
     assert getInventoryItemId(inventoryId, oldSwordId) is None
 
