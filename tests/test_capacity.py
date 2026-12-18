@@ -168,6 +168,75 @@ def test_recalculateCapacity(testInventoryId):
     assert calcOccupiedSlots(inventoryId) == 1
 
 ## T23: Weight calculation performance
+@pytest.mark.optional
+def test_weightCalculationPerformance(testInventoryId):
+    inventoryId = testInventoryId
+    ##using a list 
+    itemNames = [
+        "Torch", 
+        "Sword",
+        "Health Potion",
+        "Shield",
+        ]
 
+    ##adding items into the inventory ahead of time
+    for itemName in itemNames:
+        itemId = getItemDetails(itemName, "id")
+        assert addItem(inventoryId, itemId, 1)
+
+    ##start the timer
+    startTime = perf_counter()
+
+    ##using the inventory now with all the items added via itemId
+    totalWeight = calcTotalInvWeight(inventoryId)
+
+    ##end the timer
+    endTime = perf_counter()
+
+    ##calculate the total time
+    executionTime = endTime - startTime
+
+    ##check that the weight is greater than 0
+    assert totalWeight > 0
+    ##check that the time is less than 0.1 seconds
+    assert executionTime <= 0.1
 
 ## T24: Large Inventory Performance
+@pytest.mark.optional
+def test_largeInventoryPerformance(testInventoryId):
+    inventoryId = testInventoryId
+
+    dbConnection = get_connection()
+    dbConnection.execute("""
+        UPDATE inventory
+        SET maxSlots = ?, maxWeight = ?
+        WHERE inventoryId = ?
+    """, (100, 1000, inventoryId))
+    ##increase the maximum slots to 100 and the maximum weight to 1000 for this inventory
+
+    ##commit and close the db
+    dbConnection.commit()
+    dbConnection.close()
+
+    ##get a non-stackable item like sword
+    itemId = getItemDetails("Sword", "id")
+
+    ##using a range to add 100 non-stackable items into the inventory
+    for i in range(100):
+        assert addItem(inventoryId, itemId, 1)
+
+    startTime = perf_counter()
+
+    ##calculating the total weight of the inventory
+    totalWeight = calcTotalInvWeight(inventoryId)
+
+    endTime = perf_counter()
+
+    executionTime = endTime - startTime
+
+    ##checking the weight of the sword to calculate the total weight before asserting it with a pytest approximate of what that weight would be multiplied by 100
+    itemWeight = getItemDetails("Sword", "weight")
+    assert totalWeight == pytest.approx(itemWeight * 100)
+
+    ##checking the time is less than 0.1 seconds
+    assert executionTime <= 0.1
