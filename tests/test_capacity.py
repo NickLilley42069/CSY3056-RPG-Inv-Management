@@ -1,5 +1,6 @@
 import pytest
 
+from time import perf_counter
 from src.invManagement import addItem, isStackable, removeItem
 from tests.helpers import testInventoryId, insertTestItem, getItemDetails
 from src.InvCapacity import checkSlots, checkWeight, stackItems, calcTotalInvWeight, calcOccupiedSlots
@@ -165,3 +166,8 @@ def test_recalculateCapacity(testInventoryId):
 
     ##recalculates the occupied slots to make sure it matches after the removal
     assert calcOccupiedSlots(inventoryId) == 1
+
+## T23: Weight calculation performance
+
+
+## T24: Large Inventory Performance

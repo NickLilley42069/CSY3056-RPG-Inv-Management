@@ -1,4 +1,5 @@
 import pytest
+from time import perf_counter
 
 from src.invManagement import addItem, removeItem, updateItem
 from tests.helpers import testInventoryId, getItemQuantity, insertTestItem, getInventoryItemId, getItemDetails, getItemStacks
@@ -99,3 +100,54 @@ def test_removeStack(testInventoryId):
     ##checks that the stack was removed and makes sure that there is no healthpotion that exists in the inventory
     assert stackRemovalCheck is True, "Stack removal was unsuccessful"
     assert getInventoryItemId(inventoryId, healthPotionId) is None
+
+## T21: measuring the speed of how quickly an item can be added to an inventory
+
+@pytest.mark.optional
+def test_addItemPerformance(testInventoryId):
+    inventoryId = testInventoryId
+    itemId = getItemDetails("Sword", "id")
+
+    ##using the perf_counter function imported from time to monitor the performance
+    startTime = perf_counter()
+
+    ##add the sword
+    addedItemTime = addItem(inventoryId, itemId, 1)
+
+    ##ends the timer
+    endTime = perf_counter()
+
+    executionTime = endTime - startTime
+
+    ##checks that the iron sword was added
+    assert addedItemTime
+
+    ##checks that the time between the start and end is less than 0.1 seconds
+    assert executionTime <= 0.1
+
+## T22: measures the speed of how quickly an item can be removed from the inventory
+@pytest.mark.optional
+def test_removeItemPerformance(testInventoryId):
+    ##to reflect the T02, this test will use the torch
+    inventoryId = testInventoryId
+    itemId = getItemDetails("Torch", "id")
+
+    ##needs to have the torch in the inventory so assertion is used to do this
+    assert addItem(inventoryId, itemId, 1)
+
+    ##starts the timer
+    startTime = perf_counter()
+
+    ##removes the torch from the inventory
+    removedItemTime = removeItem(inventoryId, itemId, 1)
+
+    ##stops the timer
+    endTime = perf_counter()
+
+    executionTime = endTime - startTime
+
+    ##checks that the torch has been removed
+    assert removedItemTime
+
+    ##checks that the time between the start and end is less than 0.1 seconds 
+    assert executionTime <= 0.1
