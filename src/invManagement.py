@@ -2,14 +2,30 @@ from src.database.connection import get_connection
 from src.InvCapacity import inventorySlots, overcumbering
 from src.InvCapacity import stackItems, isStackable, existingStack, calcTotalInvWeight
 
+##this import is used for prometheus monitoring
+from src.monitoring import inventoryFunctions, functionFails, errors, duration
+
+
 ##FR01: Add an Item
+@duration.labels(functions="addItem").time()
 def addItem(inventoryId, itemId, quantity=1):
+    inventoryFunctions.labels(functions="addItem").inc()
     ##checks that there is no quantity of this item in the inventory
     if quantity <= 0:
+        ##added this for prometheus monitoring to check the quantity
+        functionFails.labels(
+            functions="addItem",
+            reason="invalidQuantity"
+        ).inc()
         return False
 
     ##checks that the players inventory is not exceeding the weight if it is to add this item in
     if not overcumbering(inventoryId, itemId, quantity):
+        ##prometheus monitoring label to see if the reason for failure is maxWeight
+        functionFails.labels(
+            functions="addItem",
+            reason="maxWeight"
+        ).inc()
         return False
 
     ##this would be overwritten when the if statement checks that there is an item in the database but for now its purely used
@@ -31,6 +47,11 @@ def addItem(inventoryId, itemId, quantity=1):
     try:
         ##checks that if there is a current stack than it increases the quantity on the current stack
         if stack is not None:
+            ##prometheus monitoring to check if the reason for failure is reached maxSlots
+            functionFails.labels(
+                functions="addItem",
+                reason="maxSlots"
+            ).inc()
             inventoryItemId, currentQuantity = stack
             newQuantity = stackItems(currentQuantity, quantity)
 
@@ -49,19 +70,25 @@ def addItem(inventoryId, itemId, quantity=1):
                 VALUES (?, ?, ?)
             """, (inventoryId, itemId, quantity))
 
+ 
+
         ##commits to the database so it is saved and by using the return True - its to indicate that the function has been successful and changes
         ##changes have been saved to the db
         dbConnection.commit()
         return True
 
+    ##exception in place for prometheus to monitor where this function will fail
+    except Exception:
+            errors.labels(functions="addItem").inc()
+            raise
     ##using a try block will ensure regardless that the db is closed
     finally:
         dbConnection.close()
 
-        
-
 ##FR02: Remove an Item
+@duration.labels(functions="removeItem").time()
 def removeItem(inventoryId, itemId, quantity=1):
+    inventoryFunctions.labels(functions="removeItem").inc()
     dbConnection = get_connection()
 
     try:
@@ -75,6 +102,10 @@ def removeItem(inventoryId, itemId, quantity=1):
 
         ##if the item is not there than it returns false
         if item is None:
+            functionFails.labels(
+                functions="removeItem",
+                reason="noItem"
+            ).inc()
             return False
 
         ##the returned value of the item and its quantities are passed into inventoryItemId and currentQuantity
@@ -82,6 +113,10 @@ def removeItem(inventoryId, itemId, quantity=1):
 
         ##checks that the quantity is not 0 and its not greater than whats currently stored in the inventory or db
         if quantity <= 0 or quantity > currentQuantity:
+            functionFails.labels(
+                functions="removeItem",
+                reason="invalidQuantity"
+            ).inc()
             return False
 
         ##calculates the remaining quantity by subtracting quantity from current quantity to see what remains afterwards
@@ -106,12 +141,18 @@ def removeItem(inventoryId, itemId, quantity=1):
         dbConnection.commit()
         return True
 
+    ##for prometheus monitoring to raise an exception for this function if it fails at the points related to functionFails
+    except Exception:
+        errors.labels(functions="removeItem").inc()
+        raise
+
     ##by using a try-catch it ensures that the database will close regardless of if items are removed or not
     finally:
         dbConnection.close()
 
 ##FR03: Update an Item
 def updateItem(inventoryItemId, newItemId):
+    inventoryFunctions.labels(functions="updateItem").inc()
     dbConnection = get_connection()
 
     try:
@@ -138,6 +179,10 @@ def updateItem(inventoryItemId, newItemId):
 
         ##if there is no item then it returns false
         if updatedItem is None:
+            functionFails.labels(
+                functions="updateItem",
+                reason="noItem"
+            ).inc()
             return False
 
         ##if there is an item than it can be referenced as newWeight and newStackable
@@ -145,6 +190,10 @@ def updateItem(inventoryItemId, newItemId):
 
         ##checks that the current items weight is over 1 and is not a newStackable and if it is, it returns false
         if currentQuantity > 1 and not newStackable:
+            functionFails.labels(
+                functions="updateItem",
+                reason="invalidQuantity"
+            ).inc()
             return False
         
         ##checks the current items weight
@@ -173,6 +222,10 @@ def updateItem(inventoryItemId, newItemId):
         ##checks that the updated weight (lets say 75) is not exceeding the max weight which could be 100 but if it does than it stops and prevents
         ##the update going forwards
         if updatedWeight > maxWeight:
+            functionFails.labels(
+                functions="updateItem",
+                reason="maxWeight"
+            ).inc()
             return False
 
         ##a select query to check what item is currently selected via the equipment table
@@ -197,6 +250,11 @@ def updateItem(inventoryItemId, newItemId):
         ##once the update has been ran, it commits to the db and returns True to verify success
         dbConnection.commit()
         return True
+
+    ##used for prometheus logging to identify where the function has failed
+    except Exception:
+        errors.labels(functions="updateItem").inc()
+        raise
 
     ## Ensures the database connection is closed
     finally:
