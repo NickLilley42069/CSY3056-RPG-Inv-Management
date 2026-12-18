@@ -122,8 +122,8 @@ def test_addItemPerformance(testInventoryId):
     ##checks that the iron sword was added
     assert addedItemTime
 
-    ##checks that the time between the start and end is less than 0.1 seconds
-    assert executionTime <= 0.1
+    ##checks that the time between the start and end is less than 0 seconds
+    assert executionTime <= 0
 
 ## T22: measures the speed of how quickly an item can be removed from the inventory
 @pytest.mark.optional
@@ -149,5 +149,5 @@ def test_removeItemPerformance(testInventoryId):
     ##checks that the torch has been removed
     assert removedItemTime
 
-    ##checks that the time between the start and end is less than 0.1 seconds 
-    assert executionTime <= 0.1
+    ##checks that the time between the start and end is less than 0 seconds 
+    assert executionTime <= 0
