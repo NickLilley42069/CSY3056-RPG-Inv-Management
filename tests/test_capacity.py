@@ -198,8 +198,8 @@ def test_weightCalculationPerformance(testInventoryId):
 
     ##check that the weight is greater than 0
     assert totalWeight > 0
-    ##check that the time is less than 0.1 seconds
-    assert executionTime <= 0.1
+    ##check that the time is less than 0 seconds
+    assert executionTime <= 0
 
 ## T24: Large Inventory Performance
 @pytest.mark.optional
@@ -238,5 +238,5 @@ def test_largeInventoryPerformance(testInventoryId):
     itemWeight = getItemDetails("Sword", "weight")
     assert totalWeight == pytest.approx(itemWeight * 100)
 
-    ##checking the time is less than 0.1 seconds
-    assert executionTime <= 0.1
+    ##checking the time is less than 0 seconds
+    assert executionTime <= 0
