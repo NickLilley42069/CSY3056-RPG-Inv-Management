@@ -114,14 +114,15 @@ pipeline {
 
         //allows for a message to determine success
         success {
-            echo 'Pipeline completed successfully'
+            echo 'Successfully'
         }
         //tells the tester to inspect the terminal if failed
         failure {
-            echo 'Pipeline failed: inspect the terminal'
+            echo 'Failed: inspect the terminal'
         }
+        //message to inform the tester that the pipeline is unstable
         unstable {
-            echo 'Pipeline unstable: inspect optional performance test results'
+            echo 'Unstable: investigate the problem'
         }
     }
 }
