@@ -25,7 +25,7 @@ pipeline {
         }
 
 
-        //Each of the 4 stages below act as quality gates to run the 4 files built for testing - if these fail, the release will be blocked
+        //Each of the 4 stages below act as mandatory quality gates to run the 4 files built for testing - if these fail, the release will be blocked
 
         //Inventory Management Tests
         stage('Inventory Management Tests') {
