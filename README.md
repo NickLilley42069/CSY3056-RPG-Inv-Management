@@ -11,4 +11,11 @@ When code/tests change, need to rebuild my image using;
     docker build -t rpg-inventory .
 
 
-something to initiate a main push
+NOTE;
+    The system is default to run inventory.db but these tests run on test_inventory.db so if tests fail, the fix is to enter in the terminal;
+    $env:DATABASE_NAME = "test_inventory.db"
+
+    to run all tests;
+    uv run python -m pytest -v
+
+    if the tests fail, it is likely that the database being accessed is the inventory.db and not the test_inventory

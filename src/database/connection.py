@@ -2,6 +2,8 @@ import sqlite3
 import os
 from pathlib import Path
 
+os.environ["DATABASE_NAME"] = "test_inventory.db"
+
 database_path = Path(__file__).parent / os.getenv("DATABASE_NAME", "inventory.db")
 schema_path = Path(__file__).parent / "db.sql"
 

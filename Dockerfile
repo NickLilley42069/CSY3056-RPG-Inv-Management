@@ -2,6 +2,8 @@ FROM python:3.12-slim
 
 WORKDIR /app
 
+ENV DATABASE_NAME=test_inventory.db
+
 RUN pip install pytest==9.2.0
 
 COPY . .
