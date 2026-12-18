@@ -4,11 +4,6 @@ from src.database.connection import get_connection
 def equipItem(inventoryItemId, slot):
     itemSlot, equippedSlots = getEquipmentSlots(inventoryItemId)
 
-    print("Item slot:", itemSlot)
-    print("Equipped slots:", equippedSlots)
-    print("Compatibility:", itemCompatibility(itemSlot, slot))
-    print("Availability:", checkSlotAvailability(equippedSlots, slot))
-
     ##using the function itemCompatibility to assess whether the item belongs in the hand slots and if it doesnt, returns false
     if not itemCompatibility(itemSlot, slot):
         return False
