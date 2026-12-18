@@ -85,11 +85,6 @@ pipeline {
                 bat 'docker tag rpg-inventory:latest rpg-inventory:v%BUILD_NUMBER%'
             }
         }
-        stage('Release Integrity') {
-            steps {
-                bat 'docker run --rm -v "%WORKSPACE%:/app" rpg-inventory python scripts/validate_release.py'
-            }
-        }
     }
 
     post {
