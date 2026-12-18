@@ -127,7 +127,7 @@ def test_weightQuantities(itemName, quantity, expectedWeight, testInventoryId):
 ##use parametrize to pass itemId and a boolean value of whether that item can be stacked or not
 @pytest.mark.parametrize("itemName, expected", [
     ("Sword", False),
-    ("Gold", True),
+    ("Gold", True), 
     ("Greatsword", False),
     ("Health Potion", True),
     ("Potion", True)

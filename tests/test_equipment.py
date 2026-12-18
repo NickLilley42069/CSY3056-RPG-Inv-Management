@@ -101,7 +101,7 @@ def test_addEquipUnequip(testInventoryId):
     shieldId = getItemDetails("Shield", "id")
 
     ## adds the shield to the inventory and checks it happend
-    addItem(inventoryId, shieldId, 1) is True
+    assert addItem(inventoryId, shieldId, 1) is True
 
     ##passes the inventory item id into inventoryItemId to combine the inventory to the shield id for the checks
     inventoryItemId = getInventoryItemId(inventoryId, shieldId)
@@ -110,7 +110,7 @@ def test_addEquipUnequip(testInventoryId):
     assert inventoryItemId is not None
 
     ##checks that the item is equipable by using equipItem and testing the right hand
-    equipItem(inventoryItemId, "RHand") is True
+    assert equipItem(inventoryItemId, "RHand") is True
 
     ##needs to access the equipment table to search for the record that matches for the shield
     shieldResult = getEquippedSlot(inventoryItemId)
