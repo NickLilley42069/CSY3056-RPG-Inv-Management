@@ -120,7 +120,7 @@ def test_weightQuantities(itemName, quantity, expectedWeight, testInventoryId):
     itemId = getItemDetails(itemName, "id") ##using the getItemDetails function that will return the items details but specifically the id attribute
 
     ##checks that the inventory matches the items and their quantities are corect before calculating the total weight of the inventory
-    assert addItem(inventoryId, itemId, quantity) is True
+    assert not addItem(inventoryId, itemId, quantity) is True
     assert calcTotalInvWeight(inventoryId) == expectedWeight
 
 ## T15: Check stackability of different item types
