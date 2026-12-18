@@ -23,34 +23,43 @@ pipeline {
         //Inventory Management Tests
         stage('Inventory Management Tests') {
             steps {
-                bat 'docker run --rm -e DATABASE_NAME=test_inventory.db -v "%WORKSPACE%/reports:/app/reports" rpg-inventory python -m pytest tests/test_invManagement.py -v --junitxml=/app/reports/invManagement-results.xml'
+                bat 'docker run --rm -e DATABASE_NAME=test_inventory.db -v "%WORKSPACE%/reports:/app/reports" rpg-inventory python -m pytest tests/test_invManagement.py -m "not optional" -v --junitxml=/app/reports/invManagement-results.xml'
             }
         }
 
         //Inventory Capacity Tests
         stage('Inventory Capacity Tests') {
             steps {
-                bat 'docker run --rm -e DATABASE_NAME=test_inventory.db -v "%WORKSPACE%/reports:/app/reports" rpg-inventory python -m pytest tests/test_capacity.py -v --junitxml=/app/reports/capacity-results.xml'
+                bat 'docker run --rm -e DATABASE_NAME=test_inventory.db -v "%WORKSPACE%/reports:/app/reports" rpg-inventory python -m pytest tests/test_capacity.py -m "not optional" -v --junitxml=/app/reports/capacity-results.xml'
             }
         }
 
         //Equipment Management Tests
         stage('Equipment Management Tests') {
             steps {
-                bat 'docker run --rm -e DATABASE_NAME=test_inventory.db -v "%WORKSPACE%/reports:/app/reports" rpg-inventory python -m pytest tests/test_equipment.py -v --junitxml=/app/reports/equipment-results.xml'
+                bat 'docker run --rm -e DATABASE_NAME=test_inventory.db -v "%WORKSPACE%/reports:/app/reports" rpg-inventory python -m pytest tests/test_equipment.py -m "not optional" -v --junitxml=/app/reports/equipment-results.xml'
             }
         }
 
         //System testing stage for the tests in the test_system
         stage('System and Regression Tests') {
             steps {
-                bat 'docker run --rm -e DATABASE_NAME=test_inventory.db -v "%WORKSPACE%/reports:/app/reports" rpg-inventory python -m pytest tests/test_system.py -v --junitxml=/app/reports/system-results.xml'
+                bat 'docker run --rm -e DATABASE_NAME=test_inventory.db -v "%WORKSPACE%/reports:/app/reports" rpg-inventory python -m pytest tests/test_system.py -m "not optional" -v --junitxml=/app/reports/system-results.xml'
+            }
+        }
+        // Runs supplementary performance tests without blocking release
+        stage('Optional Performance Tests') {
+            steps {
+                catchError(buildResult: 'UNSTABLE', stageResult: 'FAILURE') {
+                    bat 'docker run --rm -e DATABASE_NAME=test_inventory.db -v "%WORKSPACE%/reports:/app/reports" rpg-inventory python -m pytest tests/ -m optional -v --junitxml=/app/reports/performance-results.xml'
+                }
             }
         }
 
         //Package release is for packaging a zip file of the release inside of docker
         stage('Package Release') {
             steps {
+                bat 'if exist dist rmdir /s /q dist'
                 bat 'docker run --rm -v "%WORKSPACE%:/app" rpg-inventory python scripts/build_release.py'
             }
         }
@@ -103,6 +112,9 @@ pipeline {
         //tells the tester to inspect the terminal if failed
         failure {
             echo 'Pipeline failed: inspect the terminal'
+        }
+        unstable {
+            echo 'Pipeline unstable: inspect optional performance test results'
         }
     }
 }
