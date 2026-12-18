@@ -17,6 +17,13 @@ pipeline {
                 bat 'docker build -t rpg-inventory .'
             }
         }
+        //Security stage
+        stage('Security Scan') {
+            steps {
+                bat 'docker run --rm rpg-inventory bandit -r src'
+            }
+        }
+
 
         //Each of the 4 stages below act as quality gates to run the 4 files built for testing - if these fail, the release will be blocked
 
