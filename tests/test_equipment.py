@@ -1,9 +1,8 @@
 import pytest
 
 from src.database.connection import get_connection
-from tests.test_system import testInventoryId, getItemDetails, insertTestItem, insertTestEquipment, add_itemsForTest, getInventoryItemId
+from tests.helpers import testInventoryId, insertTestItem, getInventoryItemId, getItemDetails, insertTestEquipment, getEquippedSlot, getItemQuantity
 from src.invManagement import addItem
-from src.InvCapacity import overcumbering, inventorySlots
 from src.equipManagement import equipItem, unequipItem, itemCompatibility, checkSlotAvailability, getEquipmentSlots
 
 ## T11: Equip a sword
@@ -21,54 +20,63 @@ def test_equipItem(testInventoryId):
 
 
 ## T12: Unequip a torch
-def test_unequipItem(testInventoryId, add_itemsForTest):
+def test_unequipItem(testInventoryId):
     inventoryId = testInventoryId
-    shieldId, helmetId, torchId = add_itemsForTest ##uses torchId to get the torch item within the itemDetails function
+    torchId = getItemDetails("Torch", "id")
 
     ##calls the torch under a new parameter of inventoryItemId so that it can work with equipItem
     inventoryItemId = insertTestItem(inventoryId, torchId, 1)
 
     ##checks that the torch is currently equipt in the Left-Hand
     assert equipItem(inventoryItemId, "LHand") is True
+    assert getEquippedSlot(inventoryItemId) == ("LHand",)
 
     ##unequipts the torch
     unequipItem(inventoryItemId)
 
+    ##checks that the torch is no longer equipped
+    assert getEquippedSlot(inventoryItemId) is None
+
+    ##checks that the torch remains in the inventory
+    assert getItemQuantity(inventoryId, torchId) == 1
+
 ## T13: Parameterised equipment slot compatibility
 @pytest.mark.parametrize("itemSlot, targetSlot, expected", [
-    ("RHand", "RHand", True),
-    ("RHand", "LHand", True),
-    ("LHand", "RHand", True),
-    ("LHand", "LHand", True),
-    ("BothHands", "BothHands", True),
-    ("BothHands", "RHand", False),
-    ("BothHands", "LHand", False),
-    (None, "RHand", False),
-    (None, "LHand", False),
-    ("RHand", "Invalid", False)
+    ("RHand", "RHand", True), ##compatible hand
+    ("RHand", "LHand", True), ##one-handed weapon (left hand)
+    ("LHand", "RHand", True), ##one-handed weapon (right hand)
+    ("LHand", "LHand", True), ##compatible hand
+    ("BothHands", "BothHands", True), ##two-handed weapon
+    ("BothHands", "RHand", False), ##would require both hands regardless of trying to be assigned to the right hand
+    ("BothHands", "LHand", False), ##same here, needs both hands despite being assigned to the left
+    (None, "RHand", False), ##non-equipable item
+    (None, "LHand", False), ##non-equippable item
+    (None, "BothHands", False), ##non-equippable item
+    ("RHand", "Invalid", False) ##invalid item slot
 ])
 def test_slotCompatibility(itemSlot, targetSlot, expected):
     assert itemCompatibility(itemSlot, targetSlot) == expected
 
 
 @pytest.mark.parametrize("itemSlot, targetSlot, expected", [
-    ([], "RHand", True),
-    ([], "LHand", True),
-    ([], "BothHands", True),
-    (["RHand"], "LHand", True),
-    (["LHand"], "RHand", True),
-    (["RHand"], "RHand", False),
-    (["LHand"], "LHand", False),
-    (["RHand"], "BothHands", False),
-    (["LHand"], "BothHands", False),
-    (["BothHands"], "RHand", False),
-    (["BothHands"], "LHand", False),
-    (["BothHands"], "BothHands", False),
-    (["RHand", "LHand"], "BothHands", False)
+    ([], "RHand", True), ##both hands empty
+    ([], "LHand", True), ##both hands empty
+    ([], "BothHands", True), ##both hands available
+    (["RHand"], "LHand", True), ##left hand available
+    (["LHand"], "RHand", True), ##right hand available
+    (["RHand"], "RHand", False), ##right hand occupied
+    (["LHand"], "LHand", False), ##left hand occupied
+    (["RHand"], "BothHands", False), ##requires both hands to be free
+    (["LHand"], "BothHands", False), ##requires both hands to be free
+    (["BothHands"], "RHand", False), ##two handed item equipped
+    (["BothHands"], "LHand", False),##two-handed item equipped
+    (["BothHands"], "BothHands", False), ##both hands occupied
+    (["RHand", "LHand"], "BothHands", False) ##both hands occupied seperately
 ])
 def test_slotAvailability(itemSlot, targetSlot, expected):
     assert checkSlotAvailability(itemSlot, targetSlot) == expected
 
+## T
 def test_getEquipmentSlots(testInventoryId):
     ##set some id's from their respective functions
     inventoryId = testInventoryId
@@ -85,12 +93,12 @@ def test_getEquipmentSlots(testInventoryId):
     itemSlot, equippedSlots = getEquipmentSlots(inventoryItemId) 
 
     assert itemSlot == "RHand"  ##checks that the item is able to go into a slot
-    assert "RHand" in equippedSlots ## checks that there is nothing in the chosen slot
+    assert itemSlot in equippedSlots ## checks that there is nothing in the chosen slot
 
 ## T16: Add, equip and unequip an item
-def test_addEquipUnequip(testInventoryId, add_itemsForTest):
+def test_addEquipUnequip(testInventoryId):
     inventoryId = testInventoryId
-    shieldId, helmetId, torchId = add_itemsForTest
+    shieldId = getItemDetails("Shield", "id")
 
     ## adds the shield to the inventory and checks it happend
     assert addItem(inventoryId, shieldId, 1) is True
@@ -101,34 +109,18 @@ def test_addEquipUnequip(testInventoryId, add_itemsForTest):
     ##checks that the inventory is not empty
     assert inventoryItemId is not None
 
-    ##checks tha the item is equipable by using equipItem and testing the right hand
+    ##checks that the item is equipable by using equipItem and testing the right hand
     assert equipItem(inventoryItemId, "RHand") is True
 
     ##needs to access the equipment table to search for the record that matches for the shield
-    dbConnection = get_connection()
-
-    shieldResult = dbConnection.execute("""
-        SELECT equipmentSlot FROM equipment
-        WHERE inventoryItemId = ?
-    """, (inventoryItemId,)).fetchone() #retrieves only that record within this table
-
-    dbConnection.close()
+    shieldResult = getEquippedSlot(inventoryItemId)
 
     assert shieldResult == ("RHand",) ##checks it can be assigned to the right-hand like it should be
 
     ## Unequip the shield by calling the unequip item function by the inventoryItemId
     unequipItem(inventoryItemId)
 
-    ##opens another db connection in order to do unequipt
-    dbConnection = get_connection()
-
-    ##query that checks there is nothing in that slot
-    shieldUnequipResult = dbConnection.execute("""
-        SELECT * FROM equipment
-        WHERE inventoryItemId = ?
-    """, (inventoryItemId,)).fetchone()
-
-    dbConnection.close()
+    shieldUnequipResult = getEquippedSlot(inventoryItemId)
 
     ##checks that the shield has been unequipt
     assert shieldUnequipResult is None

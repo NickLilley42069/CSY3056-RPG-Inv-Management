@@ -1,82 +1,102 @@
 from src.database.connection import get_connection
 from src.InvCapacity import inventorySlots, overcumbering
-from src.InvCapacity import stackItems, isStackable, existingStack
+from src.InvCapacity import stackItems, isStackable, existingStack, calcTotalInvWeight
 
 ##FR01: Add an Item
 def addItem(inventoryId, itemId, quantity=1):
-
-    ##checks the quantity and the weight restrictions
+    ##checks that there is no quantity of this item in the inventory
     if quantity <= 0:
         return False
 
+    ##checks that the players inventory is not exceeding the weight if it is to add this item in
     if not overcumbering(inventoryId, itemId, quantity):
         return False
 
-    ##sets the stack to none so it can be tested in an if statement to determine if this item is stackable stack
+    ##this would be overwritten when the if statement checks that there is an item in the database but for now its purely used
+    ##to define the variable stack 
     stack = None
 
+    ##checks if the item exists in the inventory and redefining the stack variable to the function existingStack
+    ##within the inventory when accessing this item
     if isStackable(itemId):
         stack = existingStack(inventoryId, itemId)
 
-    ##makes sure if there is no slots in the inventory than the item wont be added
+    ##checks that if there is no stack that it can be placed into another slot in the players inventory slots using the inventorySlots function
     if stack is not None and not inventorySlots(inventoryId):
         return False
 
-   ##opens the db
+    ##opens the db
     dbConnection = get_connection()
 
-    ##checks that if there is a stack, instead of making a new slot in the inventory for the item, it instead stacks up
-    ##and increases the quantity by running an update query
-    if stack is not None:
-        inventoryItemId, currentQuantity = stack
-        newQuantity = stackItems(currentQuantity, quantity)
+    try:
+        ##checks that if there is a current stack than it increases the quantity on the current stack
+        if stack is not None:
+            inventoryItemId, currentQuantity = stack
+            newQuantity = stackItems(currentQuantity, quantity)
 
-        dbConnection.execute("""
-            UPDATE inventory_item
-            SET quantity = ?
-            WHERE inventoryItemId = ?
-        """, (newQuantity, inventoryItemId))
+            ##instead of creating a new item, it simply increases quantity rather than creating a new item
+            dbConnection.execute("""
+                UPDATE inventory_item
+                SET quantity = ?
+                WHERE inventoryItemId = ?
+            """, (newQuantity, inventoryItemId))
 
-    ##if there is no stack in the inventory, then it simply inserts into the inventory
-    else:
-        dbConnection.execute("""
-            INSERT INTO inventory_item
-            (inventoryId, itemId, quantity)
-            VALUES (?, ?, ?)
-        """, (inventoryId, itemId, quantity))
+        ##if there is no stack in the inventory, then it simply inserts the item into the inventory
+        else:
+            dbConnection.execute("""
+                INSERT INTO inventory_item
+                (inventoryId, itemId, quantity)
+                VALUES (?, ?, ?)
+            """, (inventoryId, itemId, quantity))
 
-    dbConnection.commit()
-    dbConnection.close()
+        ##commits to the database so it is saved and by using the return True - its to indicate that the function has been successful and changes
+        ##changes have been saved to the db
+        dbConnection.commit()
+        return True
 
-    return True
+    ##using a try block will ensure regardless that the db is closed
+    finally:
+        dbConnection.close()
+
+        
 
 ##FR02: Remove an Item
 def removeItem(inventoryId, itemId, quantity=1):
     dbConnection = get_connection()
 
     try:
-        result = dbConnection.execute("""
+        ##retrieves the item (with the quantity) from the inventory_item table when it matches with the inventory id and the item id
+        ##it fetches one record
+        item = dbConnection.execute("""
             SELECT inventoryItemId, quantity
             FROM inventory_item
             WHERE inventoryId = ? AND itemId = ?        
         """, (inventoryId, itemId)).fetchone()
-        
-        if result is None:
+
+        ##if the item is not there than it returns false
+        if item is None:
             return False
 
-        inventoryItemId, currentQuantity = result
+        ##the returned value of the item and its quantities are passed into inventoryItemId and currentQuantity
+        inventoryItemId, currentQuantity = item
 
+        ##checks that the quantity is not 0 and its not greater than whats currently stored in the inventory or db
         if quantity <= 0 or quantity > currentQuantity:
             return False
 
+        ##calculates the remaining quantity by subtracting quantity from current quantity to see what remains afterwards
         remainingQuantity = currentQuantity - quantity
 
+        ##if there is no remaining quantity than the delete insert runs to remove this insert from the database, which would
+        ##be the same as removing the item from the inventory
         if remainingQuantity == 0:
             dbConnection.execute("""
                 DELETE FROM inventory_item
                 WHERE inventoryItemId = ?
             """, (inventoryItemId,))
 
+        ##if there is a remaining quantity than it updates to be the value of what remains rather than deleting the entire insert
+        ##and needing to re-insert into the db
         else:
             dbConnection.execute("""
                 UPDATE inventory_item
@@ -86,18 +106,98 @@ def removeItem(inventoryId, itemId, quantity=1):
         dbConnection.commit()
         return True
 
+    ##by using a try-catch it ensures that the database will close regardless of if items are removed or not
     finally:
         dbConnection.close()
 
 ##FR03: Update an Item
-def updateItem(inventoryId, itemId, newItemId):
+def updateItem(inventoryItemId, newItemId):
     dbConnection = get_connection()
 
-    dbConnection.execute("""
-        UPDATE inventory_item
-        SET itemId = ?
-        WHERE inventoryId = ? AND itemId = ?        
-    """, (newItemId, inventoryId, itemId))
+    try:
+        ##retrives the item with the quantity to see if it exists currently
+        select = dbConnection.execute("""
+            SELECT inventoryId, itemId, quantity
+            FROM inventory_item
+            WHERE inventoryItemId = ?
+        """, (inventoryItemId,)).fetchone()
 
-    dbConnection.commit()
-    dbConnection.close()
+        ##if there is no current item, nothing happens
+        if select is None:
+            return False
+
+        ##if there is an item than its passed into inventoryId, currentItemId and currentQuantity so be reselected from
+        inventoryId, currentItemId, currentQuantity = select
+
+        ##checks that this item does exist by checking the current weight and if it can be stacked
+        updatedItem = dbConnection.execute("""
+            SELECT itemWeight, stackable
+            FROM item
+            WHERE itemId = ?
+        """, (newItemId,)).fetchone()
+
+        ##if there is no item then it returns false
+        if updatedItem is None:
+            return False
+
+        ##if there is an item than it can be referenced as newWeight and newStackable
+        newWeight, newStackable = updatedItem
+
+        ##checks that the current items weight is over 1 and is not a newStackable and if it is, it returns false
+        if currentQuantity > 1 and not newStackable:
+            return False
+        
+        ##checks the current items weight
+        currentWeight = dbConnection.execute("""
+            SELECT itemWeight
+            FROM item
+            WHERE itemId = ?
+        """, (currentItemId,)).fetchone()[0]
+
+        ##checks the maximum weight allowed in the inventory
+        maxWeight = dbConnection.execute("""
+            SELECT maxWeight
+            FROM inventory
+            WHERE inventoryId = ?
+        """, (inventoryId,)).fetchone()[0]
+
+        ##using calcTotalInvWeight, it calculates the weight in the inventory before moving into updatedweight
+        totalWeight = calcTotalInvWeight(inventoryId)
+
+        ##updated weight calculates that totalWeight - (currentWeight * currentQuantity) + (newWeight * currentQuantity)
+        ##this is because the currentWeight of the item could be 15 but if there is 3 quantities (45), it needs to tally against what the item
+        ##will weigh after the update so if its going to weigh an extra 30 because theres 2 quantities. Passing it into the variable updatedWeight
+        ##makes this calculation easier
+        updatedWeight = (totalWeight - (currentWeight * currentQuantity) + (newWeight * currentQuantity))
+
+        ##checks that the updated weight (lets say 75) is not exceeding the max weight which could be 100 but if it does than it stops and prevents
+        ##the update going forwards
+        if updatedWeight > maxWeight:
+            return False
+
+        ##a select query to check what item is currently selected via the equipment table
+        equippedItem = dbConnection.execute("""
+            SELECT equipmentId
+            FROM equipment
+            WHERE inventoryItemId = ?
+        """, (inventoryItemId,)).fetchone()
+
+        ##prevents the replacement of an item that is currently equipped
+        if equippedItem is not None:
+            return False
+
+        ##This is finally where the update happens, this is when the inventory_item table runs the update query to allow the newItemId to be accepted
+        ##this is after it has run through the checks of equipment validation, weight restrictions and checking for stackability
+        dbConnection.execute("""
+            UPDATE inventory_item
+            SET itemId = ?
+            WHERE inventoryItemId = ?
+        """, (newItemId, inventoryItemId))
+
+        ##once the update has been ran, it commits to the db and returns True to verify success
+        dbConnection.commit()
+        return True
+
+    ## Ensures the database connection is closed
+    finally:
+        dbConnection.close()
