@@ -4,7 +4,7 @@ WORKDIR /app
 
 ENV DATABASE_NAME=test_inventory.db
 
-RUN pip install pytest==9.2.0
+RUN pip install pytest==9.2.0 bandit
 
 COPY . .
 
