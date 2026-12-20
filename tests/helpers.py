@@ -92,57 +92,6 @@ def insertTestItem(inventoryId, itemId, quantity):
 
     return inventoryItemId
 
-@pytest.fixture
-def add_itemsForTest():
-    dbConnection = get_connection() #open the database
-    itemIds = [] #create an empty list for storing the temp items id for retrival
-
-    ## I used a list to give the values for the item insert.
-    items = [
-        ("Shield", "Armour", 20, 100, 0, "RHand"),
-        ("Helmet", "Armour", 5, 25, 0, None),
-        ("Torch", "Equipment", 2, 10, 0, "LHand")
-    ]
-
-    ## used a for loop to implement an item within the items list
-    for item in items:
-        itemId = dbConnection.execute(
-        """INSERT INTO item (
-            itemName, itemType, itemWeight,
-            itemValue, stackable, equipmentSlot
-        )
-        VALUES (?, ?, ?, ?, ?, ?)""", item).lastrowid #retrieve the last inserted id
-
-        ## store the item id in the list for when removing items
-        itemIds.append(itemId)
-
-    ## commit and close the database
-    dbConnection.commit()
-    dbConnection.close()
-
-    ## pass itemId using yield so that it can return values in a sequence
-    ## before removing it - this is essentially a pause feature of a function.
-    yield itemIds
-
-    ##removing the items
-
-    dbConnection = get_connection()
-
-    ## use a for loop for getting an itemId within the list of itemIds to remove them
-    for itemId in itemIds:
-        dbConnection.execute(
-            "DELETE FROM inventory_item WHERE itemId = ?", (itemId,)
-        )
-
-        dbConnection.execute(
-            "DELETE FROM item WHERE itemId = ?", (itemId,)
-        )
-        ##need to delete the last insert in inventory_item as it is connected to item via a foreign key
-        ## so to preserve data integrity, it follows in that order
-
-    dbConnection.commit()
-    dbConnection.close()
-
 def insertTestEquipment(inventoryItemId, slot):
     dbConnection = get_connection()
 
