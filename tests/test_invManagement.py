@@ -19,7 +19,7 @@ def test_addItem(testInventoryId):
     ## check that the sword has been added and if not, produces the message below
     assert swordAddCheck is True, "Item was not added to the inventory correctly"
     ##this assertion is to check that the sword is in the db and its linked to swordId 1
-    assert getItemQuantity(inventoryId, swordId) == 1
+    assert getItemQuantity(inventoryId, swordId) == 1, "Incorrect sword quantity in the inventory"
 
 ## T02: Remove an Item
 def test_removeItem(testInventoryId):
@@ -38,7 +38,7 @@ def test_removeItem(testInventoryId):
     assert potionRemovalCheck is True, "Item was not removed correctly"
 
     ##extra verification to make sure that only ONE potion has been removed and it still exists
-    assert getItemQuantity(inventoryId, potionId) == 4
+    assert getItemQuantity(inventoryId, potionId) == 4, "Inventory should contain four potions after removal"
 
 ## TO3: Update an Item
 def test_updateItem(testInventoryId):
@@ -64,7 +64,7 @@ def test_updateItem(testInventoryId):
     ##checks that the sword has been updated
     assert enchantSword == inventoryItemId, "Sword has not been enchanted/upgraded"
     ##double checks that the sword has been updated and replaced in terms of being a parameter
-    assert getInventoryItemId(inventoryId, oldSwordId) is None
+    assert getInventoryItemId(inventoryId, oldSwordId) is None, "Original sword remains in the inventory after updating"
 
 ## T04: Stack multiple quantities of an Item
 def test_stackQuantity(testInventoryId):
@@ -77,7 +77,7 @@ def test_stackQuantity(testInventoryId):
     potionStackCheck = addItem(inventoryId, potionId, 2)
 
     ##checking that there the addItem was successful
-    assert potionStackCheck is True
+    assert potionStackCheck is True, "Additional potions could not be added to the inventory"
 
     stackableItemResult = getItemStacks(inventoryId, potionId)
 
@@ -99,7 +99,7 @@ def test_removeStack(testInventoryId):
 
     ##checks that the stack was removed and makes sure that there is no healthpotion that exists in the inventory
     assert stackRemovalCheck is True, "Stack removal was unsuccessful"
-    assert getInventoryItemId(inventoryId, healthPotionId) is None
+    assert getInventoryItemId(inventoryId, healthPotionId) is None, "Health potion stack remains in the inventory after removal"
 
 ## T21: measuring the speed of how quickly an item can be added to an inventory
 
@@ -120,10 +120,10 @@ def test_addItemPerformance(testInventoryId):
     executionTime = endTime - startTime
 
     ##checks that the iron sword was added
-    assert addedItemTime
+    assert addedItemTime, "Sword could not be added during the performance test"
 
     ##checks that the time between the start and end is less than 0.1 seconds
-    assert executionTime <= 0.1
+    assert executionTime <= 0.1, f"Adding an item exceeded 0.1 seconds: {executionTime} seconds"
 
 ## T22: measures the speed of how quickly an item can be removed from the inventory
 @pytest.mark.optional
@@ -133,7 +133,7 @@ def test_removeItemPerformance(testInventoryId):
     itemId = getItemDetails("Torch", "id")
 
     ##needs to have the torch in the inventory so assertion is used to do this
-    assert addItem(inventoryId, itemId, 1)
+    assert addItem(inventoryId, itemId, 1), "Torch could not be added during performance test setup"
 
     ##starts the timer
     startTime = perf_counter()
@@ -147,7 +147,7 @@ def test_removeItemPerformance(testInventoryId):
     executionTime = endTime - startTime
 
     ##checks that the torch has been removed
-    assert removedItemTime
+    assert removedItemTime, "Torch could not be removed during the performance test"
 
     ##checks that the time between the start and end is less than 0.1 seconds 
-    assert executionTime <= 0.1
+    assert executionTime <= 0.1, f"Removing an item exceeded 0.1 seconds: {executionTime} seconds"
