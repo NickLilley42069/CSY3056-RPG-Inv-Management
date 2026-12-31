@@ -1,8 +1,6 @@
 pipeline {
     agent any
-
     stages {
-
         //this stage in the jenkins file is used to prepare the junit reports
         stage('Prepare Reports') {
             steps {
@@ -23,7 +21,6 @@ pipeline {
                 bat 'docker run --rm rpg-inventory bandit -r src'
             }
         }
-
 
         //Each of the 4 stages below act as mandatory quality gates to run the 4 files built for testing - if these fail, the release will be blocked
 
