@@ -1,6 +1,6 @@
 from src.database.connection import get_connection
 
-## Inventory Capacity
+##  FR06: Calculate Inventory Weight
 def calcTotalInvWeight(inventoryId):
     dbConnection = get_connection()
 
@@ -15,6 +15,8 @@ def calcTotalInvWeight(inventoryId):
     dbConnection.close()
 
     return totalWeight
+
+## FR04: Inventory Slots limits
 
 ##used in conjunction with inventorySlots to return that the usedSlots are less than the maxSlots
 def checkSlots(usedSlots, maxSlots):
@@ -37,11 +39,26 @@ def inventorySlots(inventoryId):
     ##using checkSlots to get the output of the checkslots
     return checkSlots(usedSlots, maxSlots)
 
-## Weight Restriction
+def calcOccupiedSlots(inventoryId):
+    dbConnection = get_connection()
+
+    ##checks what the count of the inventory is to see what slots are occupied
+    occupiedSlots = dbConnection.execute(
+        "SELECT COUNT(*) FROM inventory_item WHERE inventoryId = ?",
+        (inventoryId,)
+    ).fetchone()[0]
+
+    dbConnection.close()
+
+    return occupiedSlots
+
+
+## FR05: Weight Validations
 
 ##used in conjunction with overcumbering to get the weight of items from what there currently is, what is being added and make sure
 ##it is less than the maxWeight in the inventory
 def checkWeight(currentWeight, additionalWeight, maxWeight):
+
     return currentWeight + additionalWeight <= maxWeight
 
 def overcumbering(inventoryId, itemId, quantity=1):
@@ -67,13 +84,13 @@ def overcumbering(inventoryId, itemId, quantity=1):
     ##returns the weight by calling the checkWeight function
     return checkWeight(currentWeight, additionalWeight, maxWeight)
 
-##item Stacking
+## FR03: Update Item Quantities - stackable items and validation checking for stacking
 
 ##used to determine the current quantity and the additional quantities going to be added
 def stackItems(currentQuantity, additionalQuantity):
     return currentQuantity + additionalQuantity
 
-def isStackable(itemId):
+def isStackable(itemId): 
     dbConnection = get_connection()
 
     ##checks that the item is stackable - this is defining using a Bool datatype to determine this
@@ -98,16 +115,3 @@ def existingStack(inventoryId, itemId):
     dbConnection.close()
 
     return stack
-
-def calcOccupiedSlots(inventoryId):
-    dbConnection = get_connection()
-
-    ##checks what the count of the inventory is to see what slots are occupied
-    occupiedSlots = dbConnection.execute(
-        "SELECT COUNT(*) FROM inventory_item WHERE inventoryId = ?",
-        (inventoryId,)
-    ).fetchone()[0]
-
-    dbConnection.close()
-
-    return occupiedSlots

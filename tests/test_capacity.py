@@ -23,7 +23,7 @@ def test_calculateWeight(itemName, quantity, weightTotal, testInventoryId):
     insertTestItem(inventoryId, itemId, quantity)
 
     ##checks the inventory weight is 55 via the inventoryId
-    assert calcTotalInvWeight(inventoryId) == weightTotal
+    assert calcTotalInvWeight(inventoryId) == weightTotal, f"Incorrect total weight for {quantity} of {itemName}"
 
 
 ## T06: Calculate occupied inventory slots
@@ -33,26 +33,26 @@ def test_calculateSlots(testInventoryId):
     hPotionId = getItemDetails("Health Potion", "id")
 
     ##makes sure that the inventory is initially empty
-    assert calcOccupiedSlots(inventoryId) == 0
+    assert calcOccupiedSlots(inventoryId) == 0, "inventory should be empty"
 
     ##adds the sword into the inventory
     insertTestItem(inventoryId, swordId, 1)
 
     ##checks that only one slot is used
-    assert calcOccupiedSlots(inventoryId) == 1
+    assert calcOccupiedSlots(inventoryId) == 1, "Occupied slot should have updated to sword"
 
     ##checks that the potion is in the inventory
     insertTestItem(inventoryId, hPotionId, 5)
 
     ##checks that there is 2 slots used in the inventory
-    assert calcOccupiedSlots(inventoryId) == 2
+    assert calcOccupiedSlots(inventoryId) == 2, "Occupied slots should have updated to sword and potion"
 
     ##calculates the remaining inventory slots
     maxSlots = 20
     remainingSlots = maxSlots - calcOccupiedSlots(inventoryId)
 
     ##checks that 18 slots remain available
-    assert remainingSlots == 18
+    assert remainingSlots == 18, "Inventory should have 18 remainign slots"
 
 
 ## T07: Slot capacity boundary testing
@@ -64,7 +64,7 @@ def test_calculateSlots(testInventoryId):
     (21, 20, False)
 ])
 def test_slotBoundary(usedSlots, maxSlots, expected):
-    assert checkSlots(usedSlots, maxSlots) == expected
+    assert checkSlots(usedSlots, maxSlots) == expected, f"Incorrect slot validation for {usedSlots} out of {maxSlots} slots"
 
 ## T08: Weight restriction boundary testing
 @pytest.mark.parametrize("currentWeight, additionalWeight, maxWeight, expected", [
@@ -74,12 +74,12 @@ def test_slotBoundary(usedSlots, maxSlots, expected):
     (95, 20, 100, False)
 ])
 def test_weightBoundary(currentWeight, additionalWeight, maxWeight, expected):
-    assert checkWeight(currentWeight, additionalWeight, maxWeight) == expected
+    assert checkWeight(currentWeight, additionalWeight, maxWeight) == expected, f"Incorrect weight validation for {currentWeight + additionalWeight} against maximum weight of {maxWeight}"
 
 ## item stacking
 
 def test_stackItems():
-    assert stackItems(3, 2) == 5
+    assert stackItems(3, 2) == 5, "Stack quantity should be 5"
 
 ## T09: Add an item that reaches maximum weight
 def test_reachMaxWeight(testInventoryId):
@@ -90,18 +90,18 @@ def test_reachMaxWeight(testInventoryId):
     ##insert the sword to get a current weight in this inventory
     insertTestItem(inventoryId, hPotionId, 50)
 
-    assert calcTotalInvWeight(inventoryId) == 50
+    assert calcTotalInvWeight(inventoryId) == 50, "Initial inventory weight should equal 50"
 
     ##adds three swords and verifies the updated weight
     addItem(inventoryId, swordId, 3) is True
-    assert calcTotalInvWeight(inventoryId) == 65
+    assert calcTotalInvWeight(inventoryId) == 65, "Inventory weight should equal 65 after adding the swords"
 
     ##
     addItem(inventoryId, hPotionId, 35) is True
-    assert calcTotalInvWeight(inventoryId) == 100
+    assert calcTotalInvWeight(inventoryId) == 100, "Inventory weight should equal the maximum weight of 100"
 
     ##checks to make sure that nothing else can be added to the inventory
-    assert addItem(inventoryId, swordId, 2) is False
+    assert addItem(inventoryId, swordId, 2) is False, "Items were incorrectly added beyond the maximum weight"
 
 
 ## T14: Parameterised weight calculations
@@ -117,11 +117,11 @@ def test_reachMaxWeight(testInventoryId):
 ])
 def test_weightQuantities(itemName, quantity, expectedWeight, testInventoryId):
     inventoryId = testInventoryId
-    itemId = getItemDetails(itemName, "id") ##using the getItemDetails function that will return the items details but specifically the id attribute
+    itemId = getItemDetails(itemName, "id")##using the getItemDetails function that will return the items details but specifically the id attribute
 
     ##checks that the inventory matches the items and their quantities are corect before calculating the total weight of the inventory
-    assert addItem(inventoryId, itemId, quantity) is True
-    assert calcTotalInvWeight(inventoryId) == expectedWeight
+    assert addItem(inventoryId, itemId, quantity) is True, f"Could not add {quantity} of {itemName} to the inventory" 
+    assert calcTotalInvWeight(inventoryId) == expectedWeight, f"Incorrect stackability result for {itemName}"
 
 ## T15: Check stackability of different item types
 
@@ -138,7 +138,7 @@ def test_itemStackability(itemName, expected):
     ##value of if it can be stacked or not; e.g. if its a non-stackable item, it should return False which would be passed from
     ##parametrized function as False so it matches the expected output.
     itemId = getItemDetails(itemName, "id")
-    assert isStackable(itemId) == expected
+    assert isStackable(itemId) == expected, f"Incorrect stackability result for {itemName}"
 
 ## T17: Recalculate capacity after removing an item
 def test_recalculateCapacity(testInventoryId):
@@ -153,19 +153,19 @@ def test_recalculateCapacity(testInventoryId):
     insertTestItem(inventoryId, potionId, 5)
 
     ##checks by calculating the total inventory weight is equal to 10 by using the id
-    assert calcTotalInvWeight(inventoryId) == 10
+    assert calcTotalInvWeight(inventoryId) == 10, "Initial inventory weight should equal 10"
 
     ##checks by calculating occupied slots within this inventory
-    assert calcOccupiedSlots(inventoryId) == 2
+    assert calcOccupiedSlots(inventoryId) == 2, "Inventory should initially have two occupied slots"
 
     ##remove the sword
     removeItem(inventoryId, swordId, 1)
 
     ##recalculates the capacity and checks it should equal 5
-    assert calcTotalInvWeight(inventoryId) == 5
+    assert calcTotalInvWeight(inventoryId) == 5, "Inventory weight should equal 5 after removing the sword"
 
     ##recalculates the occupied slots to make sure it matches after the removal
-    assert calcOccupiedSlots(inventoryId) == 1
+    assert calcOccupiedSlots(inventoryId) == 1, "Inventory should have one occupied slot after removing the sword"
 
 ## T23: Weight calculation performance
 @pytest.mark.optional
@@ -182,7 +182,7 @@ def test_weightCalculationPerformance(testInventoryId):
     ##adding items into the inventory ahead of time
     for itemName in itemNames:
         itemId = getItemDetails(itemName, "id")
-        assert addItem(inventoryId, itemId, 1)
+        assert addItem(inventoryId, itemId, 1), f"Could not add {itemName} during performance test setup"
 
     ##start the timer
     startTime = perf_counter()
@@ -197,9 +197,9 @@ def test_weightCalculationPerformance(testInventoryId):
     executionTime = endTime - startTime
 
     ##check that the weight is greater than 0
-    assert totalWeight > 0
+    assert totalWeight > 0, "Populated inventory should have a weight greater than zero"
     ##check that the time is less than 0.1 seconds
-    assert executionTime <= 0.1
+    assert executionTime <= 0.1, f"Weight calculation exceeded 0.1 seconds: {executionTime} seconds"
 
 ## T24: Large Inventory Performance
 @pytest.mark.optional
@@ -223,7 +223,7 @@ def test_largeInventoryPerformance(testInventoryId):
 
     ##using a range to add 100 non-stackable items into the inventory
     for i in range(100):
-        assert addItem(inventoryId, itemId, 1)
+        assert addItem(inventoryId, itemId, 1), f"Failed to add sword number {i + 1} to the inventory"
 
     startTime = perf_counter()
 
@@ -236,7 +236,7 @@ def test_largeInventoryPerformance(testInventoryId):
 
     ##checking the weight of the sword to calculate the total weight before asserting it with a pytest approximate of what that weight would be multiplied by 100
     itemWeight = getItemDetails("Sword", "weight")
-    assert totalWeight == pytest.approx(itemWeight * 100)
+    assert totalWeight == pytest.approx(itemWeight * 100), "Incorrect total weight calculated for 100 swords"
 
     ##checking the time is less than 0.1 seconds
-    assert executionTime <= 0.1
+    assert executionTime <= 0.1, f"Weight calculation exceeded 0.1 seconds: {executionTime} seconds"

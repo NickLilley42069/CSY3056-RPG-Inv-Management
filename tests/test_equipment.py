@@ -16,7 +16,7 @@ def test_equipItem(testInventoryId):
     slot = "RHand" ##assign the equipment slot as the Right-hand
 
     ##check that the sword can be equipt into the right hand
-    assert equipItem(inventoryItemId, slot) is True
+    assert equipItem(inventoryItemId, slot) is True, "Sword could not be equipped into the right hand"
 
 
 ## T12: Unequip a torch
@@ -28,17 +28,17 @@ def test_unequipItem(testInventoryId):
     inventoryItemId = insertTestItem(inventoryId, torchId, 1)
 
     ##checks that the torch is currently equipt in the Left-Hand
-    assert equipItem(inventoryItemId, "LHand") is True
-    assert getEquippedSlot(inventoryItemId) == ("LHand",)
+    assert equipItem(inventoryItemId, "LHand") is True, "Torch could not be equipped into the left hand"
+    assert getEquippedSlot(inventoryItemId) == ("LHand",), "Torch was not equipped into a suitable slot"
 
     ##unequipts the torch
     unequipItem(inventoryItemId)
 
     ##checks that the torch is no longer equipped
-    assert getEquippedSlot(inventoryItemId) is None
+    assert getEquippedSlot(inventoryItemId) is None, "Torch remains unequipped after unequipping"
 
     ##checks that the torch remains in the inventory
-    assert getItemQuantity(inventoryId, torchId) == 1
+    assert getItemQuantity(inventoryId, torchId) == 1, "Torch discrepency detected - investigate availability or quantity changes"
 
 ## T13: Parameterised equipment slot compatibility
 @pytest.mark.parametrize("itemSlot, targetSlot, expected", [
@@ -55,7 +55,7 @@ def test_unequipItem(testInventoryId):
     ("RHand", "Invalid", False) ##invalid item slot
 ])
 def test_slotCompatibility(itemSlot, targetSlot, expected):
-    assert itemCompatibility(itemSlot, targetSlot) == expected
+    assert itemCompatibility(itemSlot, targetSlot) == expected, f"Incorrect compatibility result for {itemSlot} with {targetSlot}"
 
 
 @pytest.mark.parametrize("itemSlot, targetSlot, expected", [
@@ -74,7 +74,7 @@ def test_slotCompatibility(itemSlot, targetSlot, expected):
     (["RHand", "LHand"], "BothHands", False) ##both hands occupied seperately
 ])
 def test_slotAvailability(itemSlot, targetSlot, expected):
-    assert checkSlotAvailability(itemSlot, targetSlot) == expected
+    assert checkSlotAvailability(itemSlot, targetSlot) == expected, f"Incorrect availability result for {targetSlot} with occupied slots {itemSlot}"
 
 ## T
 def test_getEquipmentSlots(testInventoryId):
@@ -92,8 +92,8 @@ def test_getEquipmentSlots(testInventoryId):
     # as well as items that are currently occupied in a slot within this inventory
     itemSlot, equippedSlots = getEquipmentSlots(inventoryItemId) 
 
-    assert itemSlot == "RHand"  ##checks that the item is able to go into a slot
-    assert itemSlot in equippedSlots ## checks that there is nothing in the chosen slot
+    assert itemSlot == "RHand", "Incorrect equipment slot retrieved for the sword"  ##checks that the item is able to go into a slot
+    assert itemSlot in equippedSlots, "Right hand is not occupied" ## checks that there is nothing in the chosen slot
 
 ## T16: Add, equip and unequip an item
 def test_addEquipUnequip(testInventoryId):
@@ -101,21 +101,21 @@ def test_addEquipUnequip(testInventoryId):
     shieldId = getItemDetails("Shield", "id")
 
     ## adds the shield to the inventory and checks it happend
-    assert addItem(inventoryId, shieldId, 1) is True
+    assert addItem(inventoryId, shieldId, 1) is True, "Shield could not be added to the inventory"
 
     ##passes the inventory item id into inventoryItemId to combine the inventory to the shield id for the checks
     inventoryItemId = getInventoryItemId(inventoryId, shieldId)
 
     ##checks that the inventory is not empty
-    assert inventoryItemId is not None
+    assert inventoryItemId is not None, "Shield does not exist in the inventory"
 
     ##checks that the item is equipable by using equipItem and testing the right hand
-    assert equipItem(inventoryItemId, "RHand") is True
+    assert equipItem(inventoryItemId, "RHand") is True, "Shield was not equipped into the right hand"
 
     ##needs to access the equipment table to search for the record that matches for the shield
     shieldResult = getEquippedSlot(inventoryItemId)
 
-    assert shieldResult == ("RHand",) ##checks it can be assigned to the right-hand like it should be
+    assert shieldResult == ("RHand",), "Shield was not equipped in the right slot" ##checks it can be assigned to the right-hand like it should be
 
     ## Unequip the shield by calling the unequip item function by the inventoryItemId
     unequipItem(inventoryItemId)
@@ -126,4 +126,4 @@ def test_addEquipUnequip(testInventoryId):
     assert shieldUnequipResult is None
 
     ##checks that the shield is still in the inventory just unequipt
-    assert getInventoryItemId(inventoryId, shieldId) == inventoryItemId
+    assert getInventoryItemId(inventoryId, shieldId) == inventoryItemId, "investigate shield exists in inventory"

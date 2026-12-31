@@ -1,6 +1,6 @@
 from src.database.connection import get_connection
 
-## Equip an item
+## FR07: Equip an Item
 def equipItem(inventoryItemId, slot):
     itemSlot, equippedSlots = getEquipmentSlots(inventoryItemId)
 
@@ -27,7 +27,7 @@ def equipItem(inventoryItemId, slot):
     finally:
         dbConnection.close()
 
-## Unequip Item
+## FR08: Unequip an Item
 def unequipItem(inventoryItemId):
     dbConnection = get_connection()
 
@@ -53,6 +53,7 @@ def unequipItem(inventoryItemId):
     finally:
         dbConnection.close()
 
+## FR09: Equipment Validation - Item compatibility
 def itemCompatibility(itemSlot, targetSlot):
     ##checks that the item is a one-handed item and can be equipped into either right/left hand
     if itemSlot in ("RHand", "LHand"):
@@ -65,7 +66,7 @@ def itemCompatibility(itemSlot, targetSlot):
     ##if neither condition can be met, it makes the item incomptaible with the equipment system
     return False
 
-
+## FR09: Equipment Validation - Slot availability
 def checkSlotAvailability(equiptedSlots, targetSlot):
     ##checks if both hands are occupied in the equipted slots
     if "BothHands" in equiptedSlots:
@@ -78,6 +79,7 @@ def checkSlotAvailability(equiptedSlots, targetSlot):
     ##returning the target slots is not currentl occupied
     return targetSlot not in equiptedSlots
 
+## FR09: Equipment Validation - Equipment in slots
 def getEquipmentSlots(inventoryItemId):
     dbConnection = get_connection()
 

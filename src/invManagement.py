@@ -150,7 +150,7 @@ def removeItem(inventoryId, itemId, quantity=1):
     finally:
         dbConnection.close()
 
-##FR03: Update an Item
+##FR03: Update Item
 def updateItem(inventoryItemId, newItemId):
     inventoryFunctions.labels(functions="updateItem").inc()
     dbConnection = get_connection()
