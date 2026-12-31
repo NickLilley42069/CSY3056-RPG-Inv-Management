@@ -54,6 +54,9 @@ def testInventoryId():
     dbConnection.commit()
     dbConnection.close()
 
+## This function was made to make it easier to get inventory Id's as prior, they were hardcoded within the function so by developing
+## this function and importing, it made for better readability by reducing needing to use most of the syntax in this function in the
+## other files to create an inventory for a test
 
 ##item details function is an array that will look for an items details based on what parameter is needed that matches it in the array
 def getItemDetails(itemName, attribute):
@@ -79,6 +82,9 @@ def getItemDetails(itemName, attribute):
 
     return itemDetails[attribute]
 
+## this is one of many functions made for the purpose of retrieving item details by seperating the sql syntax and passing the output into a variable
+## of an array containing the id, name, weight, value and a bool value of if the item is stackable
+
 def insertTestItem(inventoryId, itemId, quantity):
     dbConnection = get_connection()
 
@@ -92,6 +98,9 @@ def insertTestItem(inventoryId, itemId, quantity):
 
     return inventoryItemId
 
+## using this function to reducing the sql syntax of simply needing to insert items into the database, it makes it easier to define the
+## insert values elsewhere and then call this function when it is required
+
 def insertTestEquipment(inventoryItemId, slot):
     dbConnection = get_connection()
 
@@ -102,6 +111,8 @@ def insertTestEquipment(inventoryItemId, slot):
 
     dbConnection.commit()
     dbConnection.close()
+
+## this function also reduces syntax elsewhere by calling for the need to insert test equipment values and then 
 
 def getInventoryItemId(inventoryId, itemId):
     dbConnection = get_connection()
@@ -115,6 +126,8 @@ def getInventoryItemId(inventoryId, itemId):
 
     return result[0] if result is not None else None
 
+## gets the inventory item id by calling it from the table where the inventory id matches with the item id
+
 def getItemQuantity(inventoryId, itemId):
     dbConnection = get_connection()
 
@@ -127,6 +140,7 @@ def getItemQuantity(inventoryId, itemId):
 
     return result[0] if result is not None else None
 
+## retrieves the quantity from inventory_item table where the inventory id and the item id matches but only needs to call it once - so it uses fetchone
 
 def getItemStacks(inventoryId, itemId):
     dbConnection = get_connection()
@@ -139,6 +153,7 @@ def getItemStacks(inventoryId, itemId):
     dbConnection.close()
 
     return result
+## unlike the function above, the difference being that it calls the entire stack by calling fetchall instead of fetchone
 
 def getEquipmentRecords(firstItem, secondItem):
     dbConnection = get_connection()
@@ -151,6 +166,7 @@ def getEquipmentRecords(firstItem, secondItem):
     dbConnection.close()
 
     return result
+## this function retrieves everything about an equipment when it matches with the inventoryItemId
 
 def getEquippedSlot(inventoryItemId):
     dbConnection = get_connection()
@@ -163,3 +179,5 @@ def getEquippedSlot(inventoryItemId):
     dbConnection.close()
 
     return result
+
+## by only calling equipmentSlot in this function, it only calls for what item is currently equipped.
